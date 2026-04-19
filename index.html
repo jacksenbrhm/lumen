@@ -1,0 +1,1759 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+<title>Kalkulator Fluks Cahaya 3D — Pro</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg0:#060611;--bg1:#0c0c1a;--bg2:#121224;--bg3:#18182e;--bg4:#1e1e38;
+  --bd:rgba(100,110,230,.15);--bdf:rgba(110,125,255,.55);
+  --t0:#e4e6f4;--t1:#9198c0;--t2:#565c82;
+  --blu:#5b62ef;--blu2:#818cf8;--grn:#22c55e;--amb:#f59e0b;--pur:#a855f7;--teal:#14b8a6;
+  --ok:#22c55e;--wn:#f59e0b;--bad:#ef4444;
+  --r4:4px;--r8:8px;--r12:12px;
+  --sw:345px;--hh:52px;--th:34px;
+  --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+}
+html,body{height:100%;background:var(--bg0);color:var(--t0);font-family:var(--font);font-size:13px;line-height:1.5;overflow:hidden}
+
+/* ── HEADER ── */
+.hdr{height:var(--hh);background:var(--bg1);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 14px;position:fixed;top:0;left:0;right:0;z-index:300;gap:10px}
+.hdr-icon{font-size:19px;filter:drop-shadow(0 0 6px var(--amb))}
+.hdr h1{font-size:13px;font-weight:600;white-space:nowrap}
+.hdr-sub{font-size:9px;color:var(--t2);margin-top:1px}
+.hdr-r{display:flex;gap:5px;margin-left:auto;flex-shrink:0}
+.bdg{display:inline-flex;align-items:center;padding:2px 7px;border-radius:20px;font-size:10px;font-weight:600}
+.bdg-b{background:rgba(91,98,239,.18);color:var(--blu2);border:1px solid rgba(91,98,239,.28)}
+.bdg-g{background:rgba(34,197,94,.13);color:var(--grn);border:1px solid rgba(34,197,94,.23)}
+.bdg-a{background:rgba(245,158,11,.13);color:var(--amb);border:1px solid rgba(245,158,11,.23)}
+.bdg-p{background:rgba(168,85,247,.13);color:var(--pur);border:1px solid rgba(168,85,247,.23)}
+
+/* ── ROOM TABS ── */
+/* FIX #8: tabs fixed correctly below header, no gap */
+.rtabs{display:flex;align-items:center;gap:4px;padding:0 8px;background:var(--bg1);border-bottom:1px solid var(--bd);height:var(--th);overflow-x:auto;white-space:nowrap;position:fixed;top:var(--hh);left:0;right:0;z-index:200;scrollbar-width:none}
+.rtabs::-webkit-scrollbar{display:none}
+.rt{padding:3px 11px;border-radius:20px;font-size:11px;cursor:pointer;border:1px solid var(--bd);background:transparent;color:var(--t1);transition:all .15s;flex-shrink:0;min-height:26px;display:inline-flex;align-items:center;gap:3px}
+.rt:hover{background:var(--bg3);color:var(--t0)}.rt.active{background:var(--blu);color:#fff;border-color:var(--blu)}
+.rt-add{padding:3px 9px;border-radius:20px;font-size:11px;cursor:pointer;border:1px dashed var(--bd);background:transparent;color:var(--t2);transition:all .15s;min-height:26px}
+.rt-add:hover{border-color:var(--blu2);color:var(--blu2)}
+.rt-del{background:none;border:none;cursor:pointer;color:rgba(255,255,255,.4);font-size:13px;line-height:1;padding:0 2px;border-radius:3px;flex-shrink:0}
+.rt-del:hover{color:var(--bad)}
+
+/* ── MAIN LAYOUT ── */
+/* FIX: margin-top = header + tabs, no gap */
+.app{display:flex;height:calc(100vh - var(--hh) - var(--th));margin-top:calc(var(--hh) + var(--th))}
+
+/* ── SIDEBAR ── */
+/* FIX #6: improved mobile scroll */
+.sidebar{width:var(--sw);min-width:var(--sw);background:var(--bg1);border-right:1px solid var(--bd);overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;padding:8px;gap:7px;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+.sidebar::-webkit-scrollbar{width:4px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+
+/* ── VIEWPORT ── */
+.vp{flex:1;position:relative;background:#03030e;overflow:hidden}
+#c3d{width:100%;height:100%;display:block}
+
+/* ── PANELS ── */
+.pnl{background:var(--bg2);border:1px solid var(--bd);border-radius:var(--r12);padding:11px;flex-shrink:0}
+.ph{font-size:10px;font-weight:700;color:var(--t1);text-transform:uppercase;letter-spacing:.07em;margin-bottom:9px;display:flex;align-items:center;gap:5px}
+.ph span{margin-left:auto}
+
+/* ── FORMS ── */
+.fg{margin-bottom:7px}.fg:last-child{margin-bottom:0}
+.lb{display:block;font-size:10px;color:var(--t2);margin-bottom:2px;font-weight:500}
+/* FIX #6: min touch target 44px on mobile */
+.inp,.sel{width:100%;background:var(--bg0);border:1px solid var(--bd);border-radius:var(--r4);color:var(--t0);font-size:12px;padding:5px 7px;outline:none;transition:border-color .15s;-webkit-appearance:none;appearance:none}
+.inp:focus,.sel:focus{border-color:var(--bdf);box-shadow:0 0 0 2px rgba(91,98,239,.1)}
+.inp.err{border-color:var(--bad);background:rgba(239,68,68,.07)}
+.sel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 24 24' fill='none' stroke='%23565c82' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 7px center;padding-right:24px;cursor:pointer}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}.g2 .fg{margin-bottom:0}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:7px}.g3 .fg{margin-bottom:0}
+.rng{width:100%;height:4px;-webkit-appearance:none;appearance:none;background:linear-gradient(to right,var(--blu) 0%,var(--bd) 0%);border-radius:2px;outline:none;cursor:pointer;margin:5px 0 2px;touch-action:none}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--blu2);border:2px solid var(--bg0);box-shadow:0 0 5px rgba(91,98,239,.5);cursor:pointer}
+.rng::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--blu2);border:2px solid var(--bg0);cursor:pointer}
+.err-msg{font-size:10px;color:var(--bad);margin-top:2px;display:none}
+.err-msg.show{display:block}
+
+/* ── BUTTONS ── */
+/* FIX #6: min height 36px for better touch */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:34px;padding:6px 11px;border-radius:var(--r4);border:1px solid transparent;font-size:11px;font-weight:500;font-family:var(--font);cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.bp{background:var(--blu);color:#fff;border-color:var(--blu)}.bp:hover:not(:disabled){background:var(--blu2)}
+.bs{background:transparent;color:var(--t1);border-color:var(--bd)}.bs:hover:not(:disabled){background:var(--bg3);color:var(--t0)}
+.bg{background:rgba(34,197,94,.14);color:var(--grn);border-color:rgba(34,197,94,.28)}.bg:hover:not(:disabled){background:rgba(34,197,94,.2)}
+.bd2{background:transparent;color:var(--bad);border-color:rgba(239,68,68,.26);font-size:10px;padding:5px 9px;min-height:28px}.bd2:hover:not(:disabled){background:rgba(239,68,68,.07)}
+.ba{background:rgba(245,158,11,.13);color:var(--amb);border-color:rgba(245,158,11,.28)}.ba:hover:not(:disabled){background:rgba(245,158,11,.2)}
+
+/* ── LISTS ── */
+.ll{display:flex;flex-direction:column;gap:3px;max-height:160px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--bd) transparent}
+.li{display:flex;align-items:center;gap:6px;padding:5px 7px;background:var(--bg0);border:1px solid var(--bd);border-radius:var(--r4);font-size:11px;color:var(--t1)}
+.ld{width:7px;height:7px;border-radius:50%;background:var(--amb);flex-shrink:0;box-shadow:0 0 5px rgba(245,158,11,.55)}
+.lf{flex:1;min-width:0;overflow:hidden}
+.ls{font-size:10px;color:var(--t2)}
+.lx{background:none;border:none;cursor:pointer;color:var(--t2);font-size:15px;padding:2px 5px;border-radius:3px;transition:color .1s;min-width:22px;min-height:22px;display:flex;align-items:center;justify-content:center}
+.lx:hover{color:var(--bad);background:rgba(239,68,68,.1)}
+
+/* ── METRICS ── */
+.mts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:9px}
+.mc{background:var(--bg0);border:1px solid var(--bd);border-radius:var(--r4);padding:8px;text-align:center}
+.ml{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.04em}
+.mv{font-size:17px;font-weight:700;color:var(--t0);margin:1px 0;line-height:1.1;transition:color .3s}
+.mv.ok{color:var(--ok)}.mv.wn{color:var(--wn)}.mv.bad{color:var(--bad)}
+.mu{font-size:9px;color:var(--t2)}
+
+/* ── REC BOX ── */
+.rb{background:rgba(91,98,239,.07);border:1px solid rgba(91,98,239,.2);border-radius:var(--r8);padding:9px 11px;margin-bottom:7px}
+.rt2{font-size:11px;font-weight:600;color:var(--blu2);margin-bottom:3px}
+.rb2{font-size:11px;color:var(--t1);line-height:1.65}.rb2 strong{color:var(--t0)}
+.rh{font-size:11px;color:var(--t2)}
+
+/* ── SNI ── */
+.sni{margin-bottom:7px;min-height:20px}
+.sb{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:600}
+.sb.ok{background:rgba(34,197,94,.11);color:var(--ok);border:1px solid rgba(34,197,94,.23)}
+.sb.wn{background:rgba(245,158,11,.11);color:var(--wn);border:1px solid rgba(245,158,11,.23)}
+.sb.bad{background:rgba(239,68,68,.11);color:var(--bad);border:1px solid rgba(239,68,68,.23)}
+
+/* ── HEATMAP LEGEND ── */
+.hml{display:flex;align-items:center;gap:5px;margin-bottom:7px}
+.hml span{font-size:9px;color:var(--t2);white-space:nowrap}
+.hmb{flex:1;height:6px;border-radius:3px;background:linear-gradient(to right,#0040ff,#00aaff,#00ff88,#aaff00,#ffcc00,#ff6600,#ff0000);border:1px solid rgba(255,255,255,.07)}
+
+/* ── BRAND CARDS ── */
+.brand-card{background:var(--bg0);border:1px solid var(--bd);border-radius:var(--r8);padding:9px 10px;margin-bottom:5px}
+.brand-name{font-size:12px;font-weight:600;color:var(--t0);margin-bottom:2px}
+.brand-type{font-size:10px;color:var(--blu2);margin-bottom:4px}
+.brand-specs{display:flex;gap:5px;flex-wrap:wrap}
+.bspec{background:var(--bg2);border:1px solid var(--bd);border-radius:3px;padding:2px 6px;font-size:10px;color:var(--t1)}
+.bspec.best{border-color:rgba(34,197,94,.4);color:var(--grn);background:rgba(34,197,94,.08)}
+
+/* ── SMART REC PANEL ── */
+.srec-hero{background:linear-gradient(135deg,rgba(91,98,239,.12),rgba(20,184,166,.08));border:1px solid rgba(91,98,239,.25);border-radius:var(--r8);padding:11px;margin-bottom:8px}
+.srec-title{font-size:10px;font-weight:700;color:var(--blu2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.srec-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px;margin-bottom:8px}
+.srec-cell{background:rgba(0,0,0,.25);border-radius:6px;padding:7px 6px;text-align:center}
+.srec-val{font-size:16px;font-weight:700;color:var(--t0);line-height:1.1}
+.srec-val.accent{color:var(--teal)}
+.srec-lbl{font-size:9px;color:var(--t2);margin-top:2px}
+.srec-prod{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:6px;padding:8px 10px;margin-bottom:6px}
+.srec-prod-name{font-size:11px;font-weight:600;color:var(--grn);margin-bottom:3px}
+.srec-prod-brand{font-size:10px;color:var(--t1);margin-bottom:4px}
+.srec-prod-tags{display:flex;gap:4px;flex-wrap:wrap}
+.srec-tag{background:var(--bg3);border:1px solid var(--bd);border-radius:3px;padding:2px 6px;font-size:10px;color:var(--t1)}
+.srec-tag.hi{color:var(--grn);border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.06)}
+.srec-alts{margin-top:6px}
+.srec-alts-title{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.srec-alt{display:flex;align-items:center;gap:6px;padding:5px 7px;background:var(--bg0);border:1px solid var(--bd);border-radius:4px;margin-bottom:3px;font-size:10px}
+.srec-alt-brand{font-weight:600;color:var(--t1);min-width:60px}
+.srec-alt-lm{color:var(--amb);min-width:45px}
+.srec-alt-w{color:var(--blu2);min-width:30px}
+.srec-alt-p{color:var(--t2);margin-left:auto}
+.srec-layout{background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:6px;padding:8px 10px;margin-top:6px;font-size:11px;color:var(--t1);line-height:1.7}
+.srec-layout strong{color:var(--t0)}
+
+/* ── TOGGLE ── */
+.tr{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;min-height:28px}
+.tl{font-size:11px;color:var(--t1)}
+.tog{position:relative;width:30px;height:17px;flex-shrink:0}
+.tog input{opacity:0;width:0;height:0;position:absolute}
+.tsl{position:absolute;inset:0;background:var(--bg4);border-radius:10px;cursor:pointer;transition:background .2s;border:1px solid var(--bd)}
+.tog input:checked+.tsl{background:var(--blu)}
+.tsl::after{content:'';position:absolute;width:11px;height:11px;border-radius:50%;background:#fff;top:2px;left:2px;transition:transform .2s}
+.tog input:checked+.tsl::after{transform:translateX(13px)}
+
+/* ── DIVIDER ── */
+.dv{height:1px;background:var(--bd);margin:7px 0}
+
+/* ── LOADING OVERLAY (FIX #10) ── */
+.calc-loading{display:none;position:absolute;inset:0;background:rgba(3,3,14,.75);z-index:50;align-items:center;justify-content:center;flex-direction:column;gap:10px;backdrop-filter:blur(4px)}
+.calc-loading.show{display:flex}
+.spinner{width:32px;height:32px;border:3px solid rgba(91,98,239,.2);border-top-color:var(--blu2);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-txt{font-size:11px;color:var(--blu2)}
+
+/* ── OVERLAYS ── */
+.ov-hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(3,3,14,.88);color:rgba(130,140,200,.9);font-size:10px;padding:4px 13px;border-radius:20px;border:1px solid rgba(80,80,180,.18);backdrop-filter:blur(8px);pointer-events:none;white-space:nowrap}
+.ov-fm{position:absolute;top:8px;right:10px;background:rgba(3,3,14,.9);border:1px solid rgba(91,98,239,.22);border-radius:var(--r8);padding:6px 11px;pointer-events:none;backdrop-filter:blur(8px)}
+.ov-ft{font-size:9px;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.ov-f{font-size:11px;color:var(--blu2);font-style:italic}
+.ov-mode{position:absolute;top:8px;left:10px;background:rgba(3,3,14,.88);border:1px solid rgba(245,158,11,.28);border-radius:var(--r8);padding:4px 9px;pointer-events:none;font-size:10px;color:var(--amb)}
+
+/* ── RESPONSIVE (FIX #6) ── */
+@media(max-width:860px){:root{--sw:290px}}
+@media(max-width:640px){
+  html,body{overflow:auto}
+  .app{flex-direction:column;height:auto}
+  .sidebar{width:100%;min-width:100%;max-height:none}
+  .vp{height:55vw;min-height:280px}
+  .hdr-r{display:none}
+  .hdr h1{font-size:12px}
+  /* Bigger touch targets on mobile */
+  .btn{min-height:40px;font-size:12px}
+  .inp,.sel{min-height:38px;font-size:13px}
+  .lx{min-width:28px;min-height:28px}
+}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <span class="hdr-icon">☀</span>
+  <div><h1>Kalkulator Optimasi Fluks Cahaya 3D</h1><p class="hdr-sub">Integral Riemann · Heatmap Dinding · Merek Lampu Indonesia · Multi-Ruangan</p></div>
+  <div class="hdr-r">
+    <span class="bdg bdg-b">Three.js</span>
+    <span class="bdg bdg-g">∬ Integral</span>
+    <span class="bdg bdg-a">SNI</span>
+    <span class="bdg bdg-p">Shadow</span>
+  </div>
+</header>
+
+<div class="rtabs" id="rtabs"></div>
+
+<div class="app">
+<aside class="sidebar" id="sidebar">
+
+  <div class="pnl">
+    <div class="ph">⬛ Konfigurasi Ruangan</div>
+    <div class="fg"><label class="lb">Preset</label>
+      <select id="preset" class="sel" onchange="applyPreset(this.value)">
+        <option value="custom">Kustom</option>
+        <option value="office" selected>Kantor (6×6×3 m)</option>
+        <option value="classroom">Ruang Kelas (8×7×3.5 m)</option>
+        <option value="warehouse">Gudang (12×10×5 m)</option>
+        <option value="corridor">Koridor (10×3×3 m)</option>
+        <option value="lab">Lab/Dapur Besar (8×6×3 m)</option>
+        <option value="bedroom">Kamar Tidur (4×4×2.8 m)</option>
+        <option value="livingroom">Ruang Tamu (5×4×3 m)</option>
+        <option value="kitchen">Dapur (4×3×2.8 m)</option>
+        <option value="bathroom">Kamar Mandi (3×2×2.8 m)</option>
+      </select>
+    </div>
+    <div class="g3">
+      <div class="fg"><label class="lb">Panjang (m)</label><input type="number" id="rL" class="inp" value="6" min="2" max="40" step="0.5" oninput="UI.validateDim(this,2,40)"/><span class="err-msg" id="err-rL">2–40 m</span></div>
+      <div class="fg"><label class="lb">Lebar (m)</label><input type="number" id="rW" class="inp" value="6" min="2" max="40" step="0.5" oninput="UI.validateDim(this,2,40)"/><span class="err-msg" id="err-rW">2–40 m</span></div>
+      <div class="fg"><label class="lb">Tinggi (m)</label><input type="number" id="rH" class="inp" value="3" min="2" max="12" step="0.5" oninput="UI.validateDim(this,2,12)"/><span class="err-msg" id="err-rH">2–12 m</span></div>
+    </div>
+    <div class="g2">
+      <div class="fg"><label class="lb">Jenis (SNI)</label>
+        <select id="roomType" class="sel" onchange="App.onRoomTypeChange()">
+          <option value="office">Kantor/Ruang Kerja (300lx)</option>
+          <option value="classroom">Ruang Kelas (300lx)</option>
+          <option value="warehouse">Gudang (100lx)</option>
+          <option value="corridor">Koridor (100lx)</option>
+          <option value="lobby">Lobby/Resepsi (150lx)</option>
+          <option value="lab">Lab/Area Kerja (500lx)</option>
+          <option value="bedroom">Kamar Tidur (150lx)</option>
+          <option value="livingroom">Ruang Tamu/Keluarga (150lx)</option>
+          <option value="kitchen">Dapur (300lx)</option>
+          <option value="bathroom">Kamar Mandi (200lx)</option>
+        </select>
+      </div>
+      <div class="fg"><label class="lb">Tinggi Kerja (m)</label><input type="number" id="wh" class="inp" value="0.8" min="0" max="2" step="0.1"/></div>
+    </div>
+    <button class="btn bs" onclick="App.rebuildRoom()">↺ Terapkan Ruangan</button>
+  </div>
+
+  <div class="pnl">
+    <div class="ph">🔆 Rekomendasi Otomatis</div>
+    <div class="rb" id="autoRec"><p class="rh">Memuat rekomendasi…</p></div>
+    <button class="btn bg" onclick="App.autoLayout()">✦ Terapkan Layout Optimal</button>
+  </div>
+
+  <div class="pnl">
+    <div class="ph">🛒 Rekomendasi Produk Lampu</div>
+    <div id="smartRec"><p style="font-size:10px;color:var(--t2)">Memuat rekomendasi produk…</p></div>
+  </div>
+
+  <div class="pnl">
+    <div class="ph">○ Tambah Luminaire</div>
+    <div class="g2">
+      <!-- FIX #4: input validated against room dims -->
+      <div class="fg"><label class="lb">X (m)</label><input type="number" id="nx" class="inp" value="3" step="0.5"/></div>
+      <div class="fg"><label class="lb">Y (m)</label><input type="number" id="ny" class="inp" value="3" step="0.5"/></div>
+      <div class="fg"><label class="lb">Lumen (lm)</label><input type="number" id="nlm" class="inp" value="3000" step="100" min="100" max="50000"/></div>
+      <div class="fg"><label class="lb">Sudut Beam (°)</label><input type="number" id="nangle" class="inp" value="60" min="20" max="150"/></div>
+    </div>
+    <button class="btn bp" onclick="App.addLamp()">+ Tambah Lampu</button>
+    <div class="dv"></div>
+    <div class="fg">
+      <label class="lb">Array Linear: <strong id="arrVal">1</strong> lampu</label>
+      <input type="range" id="arrayN" class="rng" min="1" max="10" value="1" oninput="document.getElementById('arrVal').textContent=this.value;App.updateArray(this.value)"/>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--t2);margin-top:1px"><span>1</span><span>5</span><span>10</span></div>
+    </div>
+  </div>
+
+  <div class="pnl">
+    <div class="ph">≡ Lampu <span><span id="lampCount" class="bdg bdg-a" style="font-size:9px;padding:1px 6px">0</span></span></div>
+    <div class="ll" id="lampList"></div>
+    <button class="btn bd2" onclick="App.clearLamps()" style="margin-top:5px;width:auto">🗑 Hapus Semua</button>
+  </div>
+
+  <div class="pnl">
+    <div class="ph">📦 Tambah Objek</div>
+    <div class="g2">
+      <div class="fg"><label class="lb">Jenis</label>
+        <select id="objType" class="sel">
+          <option value="desk">🪑 Meja Kerja</option>
+          <option value="cabinet">🗄 Lemari</option>
+          <option value="shelf">📚 Rak Buku</option>
+          <option value="table">🍽 Meja Bulat</option>
+          <option value="pillar">🏛 Tiang</option>
+          <option value="partition">🚧 Partisi</option>
+          <option value="bed">🛏 Tempat Tidur</option>
+          <option value="sofa">🛋 Sofa</option>
+        </select>
+      </div>
+      <div class="fg"><label class="lb">Rotasi (°)</label><input type="number" id="objRot" class="inp" value="0" min="0" max="360" step="15"/></div>
+      <div class="fg"><label class="lb">Pos X (m)</label><input type="number" id="ox" class="inp" value="3" step="0.5"/></div>
+      <div class="fg"><label class="lb">Pos Y (m)</label><input type="number" id="oy" class="inp" value="3" step="0.5"/></div>
+    </div>
+    <button class="btn ba" onclick="App.addObject()">+ Tambah Objek</button>
+    <div class="dv"></div>
+    <div class="tr"><span class="tl">Bayangan GPU (Three.js)</span><label class="tog"><input type="checkbox" id="shadowToggle" checked onchange="App.toggleShadows(this.checked)"><span class="tsl"></span></label></div>
+    <div class="tr"><span class="tl">Heatmap Lantai</span><label class="tog"><input type="checkbox" id="heatToggle" checked onchange="App.toggleFloorHeat(this.checked)"><span class="tsl"></span></label></div>
+    <div class="tr"><span class="tl">Heatmap Dinding</span><label class="tog"><input type="checkbox" id="wallHeatToggle" checked onchange="App.toggleWallHeat(this.checked)"><span class="tsl"></span></label></div>
+    <!-- FIX #7: light cone visibility control -->
+    <div class="tr"><span class="tl">Visualisasi Cone Cahaya</span><label class="tog"><input type="checkbox" id="coneToggle" checked onchange="App.toggleCones(this.checked)"><span class="tsl"></span></label></div>
+  </div>
+
+  <div class="pnl">
+    <div class="ph">📐 Objek <span><span id="objCount" class="bdg bdg-p" style="font-size:9px;padding:1px 6px">0</span></span></div>
+    <div class="ll" id="objList"><p style="font-size:10px;color:var(--t2)">Belum ada objek</p></div>
+    <button class="btn bd2" onclick="App.clearObjects()" style="margin-top:5px;width:auto">🗑 Hapus Semua</button>
+  </div>
+
+  <div class="pnl">
+    <div class="ph">∬ Hasil Perhitungan Integral</div>
+    <div class="mts">
+      <div class="mc"><div class="ml">Rata-rata Lux</div><div class="mv" id="mLux">—</div><div class="mu">lux</div></div>
+      <div class="mc"><div class="ml">Total Lumen</div><div class="mv" id="mLumen">—</div><div class="mu">lm</div></div>
+      <div class="mc"><div class="ml">Total Watt</div><div class="mv" id="mWatt">—</div><div class="mu">W</div></div>
+      <div class="mc"><div class="ml">Keseragaman</div><div class="mv" id="mU">—</div><div class="mu">Emin/Eavg</div></div>
+    </div>
+    <div class="mts" style="margin-bottom:9px">
+      <div class="mc"><div class="ml">Lux Minimum</div><div class="mv" id="mMin" style="font-size:14px">—</div><div class="mu">lux</div></div>
+      <div class="mc"><div class="ml">Lux Maksimum</div><div class="mv" id="mMax" style="font-size:14px">—</div><div class="mu">lux</div></div>
+    </div>
+    <div class="rb" id="recommendation"><p class="rh">Tekan Hitung untuk hasil</p></div>
+    <div class="sni" id="sniStatus"></div>
+    <div class="hml"><span>Rendah</span><div class="hmb"></div><span>Tinggi</span></div>
+    <button class="btn bp" id="calcBtn" onclick="App.calculate()">∬ Hitung Integral</button>
+  </div>
+
+</aside>
+
+<div class="vp" id="viewport">
+  <canvas id="c3d"></canvas>
+  <!-- FIX #10: loading overlay -->
+  <div class="calc-loading" id="calcLoading">
+    <div class="spinner"></div>
+    <div class="loading-txt" id="loadingTxt">Menghitung integral…</div>
+  </div>
+  <div class="ov-hint">☉ Orbit: drag · Zoom: scroll · Drag lampu/objek</div>
+  <div class="ov-fm">
+    <div class="ov-ft">Integral Aktif</div>
+    <div class="ov-f">E<sub>avg</sub> = (1/A)∬Σ[Φ·cosθ·B·S/d²]dA</div>
+  </div>
+  <div class="ov-mode" id="ovMode">Ruangan 1 — Kantor</div>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+'use strict';
+
+/* ================================================================
+   KONSTANTA
+================================================================ */
+const SNI_DB = {
+  // min: SNI lux minimum
+  // lmpm2_min / lmpm2_max: lumen per m² range based on Indonesian LED guide
+  // lmpm2_ideal: recommended lumen/m² for this room type
+  // cct: recommended color temperature
+  // cu/mf: coefficient of utilization / maintenance factor
+  office:    {min:300,name:'Kantor/Ruang Kerja',   eff:100,cu:.65,mf:.80,hWk:.80, lmpm2_min:300,lmpm2_max:500,lmpm2_ideal:400, cct:'4000K–6500K (Cool White/Daylight)', mood:'Fokus & Produktif'},
+  classroom: {min:300,name:'Ruang Kelas',           eff:100,cu:.65,mf:.80,hWk:.80, lmpm2_min:300,lmpm2_max:500,lmpm2_ideal:400, cct:'4000K–6500K (Cool White/Daylight)', mood:'Fokus & Belajar'},
+  warehouse: {min:100,name:'Gudang',                eff:100,cu:.60,mf:.75,hWk:.00, lmpm2_min:100,lmpm2_max:200,lmpm2_ideal:150, cct:'5000K–6500K (Daylight)',            mood:'Fungsional'},
+  corridor:  {min:100,name:'Koridor/Lorong',        eff:100,cu:.60,mf:.80,hWk:.00, lmpm2_min:100,lmpm2_max:200,lmpm2_ideal:150, cct:'4000K–5000K (Netral)',              mood:'Navigasi'},
+  lobby:     {min:150,name:'Lobby/Resepsi',         eff:100,cu:.62,mf:.80,hWk:.00, lmpm2_min:150,lmpm2_max:300,lmpm2_ideal:200, cct:'3000K–4000K (Warm–Netral)',         mood:'Hangat & Representatif'},
+  lab:       {min:500,name:'Lab/Dapur/Area Kerja',  eff:100,cu:.70,mf:.85,hWk:.80, lmpm2_min:400,lmpm2_max:600,lmpm2_ideal:500, cct:'5000K–6500K (Daylight)',            mood:'Presisi Tinggi'},
+  bedroom:   {min:150,name:'Kamar Tidur',           eff:100,cu:.60,mf:.80,hWk:.80, lmpm2_min:100,lmpm2_max:200,lmpm2_ideal:150, cct:'2700K–3000K (Warm White)',          mood:'Relaksasi & Nyaman'},
+  livingroom:{min:150,name:'Ruang Tamu/Keluarga',   eff:100,cu:.62,mf:.80,hWk:.00, lmpm2_min:150,lmpm2_max:300,lmpm2_ideal:200, cct:'2700K–4000K (Warm–Netral)',         mood:'Hangat & Nyaman'},
+  kitchen:   {min:300,name:'Dapur',                 eff:100,cu:.65,mf:.80,hWk:.85, lmpm2_min:250,lmpm2_max:400,lmpm2_ideal:350, cct:'4000K–6500K (Netral–Daylight)',     mood:'Terang & Fungsional'},
+  bathroom:  {min:200,name:'Kamar Mandi',           eff:100,cu:.60,mf:.80,hWk:.90, lmpm2_min:250,lmpm2_max:400,lmpm2_ideal:300, cct:'4000K–6500K (Netral–Daylight)',     mood:'Bersih & Terang'},
+};
+const PRESETS_DB = {
+  office:    {L:6, W:6, H:3,   type:'office'},
+  classroom: {L:8, W:7, H:3.5, type:'classroom'},
+  warehouse: {L:12,W:10,H:5,   type:'warehouse'},
+  corridor:  {L:10,W:3, H:3,   type:'corridor'},
+  lab:       {L:8, W:6, H:3,   type:'lab'},
+  bedroom:   {L:4, W:4, H:2.8, type:'bedroom'},
+  livingroom:{L:5, W:4, H:3,   type:'livingroom'},
+  kitchen:   {L:4, W:3, H:2.8, type:'kitchen'},
+  bathroom:  {L:3, W:2, H:2.8, type:'bathroom'},
+};
+const OBJ_DB = {
+  desk:      {label:'Meja Kerja',    w:1.4, d:.70, h:.75, color:0x7A5F20,icon:'🪑'},
+  cabinet:   {label:'Lemari',        w:.90, d:.50, h:1.80,color:0x5A3F28,icon:'🗄'},
+  shelf:     {label:'Rak',           w:.80, d:.35, h:1.50,color:0x6A4E2A,icon:'📚'},
+  table:     {label:'M.Bulat',       w:1.0, d:1.0, h:.72, color:0x8A6B2A,icon:'🍽',round:true},
+  pillar:    {label:'Tiang',         w:.30, d:.30, h:2.80,color:0x888899,icon:'🏛'},
+  partition: {label:'Partisi',       w:1.5, d:.10, h:1.50,color:0xBBBBCC,icon:'🚧'},
+  bed:       {label:'Kasur',         w:1.6, d:2.0, h:.50, color:0x3A5A7A,icon:'🛏'},
+  sofa:      {label:'Sofa',          w:1.8, d:.80, h:.80, color:0x4A3A6A,icon:'🛋'},
+};
+const LAMP_BRANDS = [
+  {brand:'Philips',products:[
+    {type:'LED Bulb Essential',   lumens:[470,806,1055,1521],  watts:[4,7,8.5,13], color:'6500K Daylight',price:'Rp 25–45rb'},
+    {type:'LED TrueForce Core',   lumens:[1200,1800,3000],     watts:[10,15,25],   color:'6500K Daylight',price:'Rp 55–90rb'},
+    {type:'LED Downlight DN027B', lumens:[600,900,1200],       watts:[5,8,11],     color:'4000K Netral',  price:'Rp 65–120rb'},
+  ]},
+  {brand:'Panasonic',products:[
+    {type:'LED Neo Daylight',     lumens:[470,810,1055,1521],  watts:[5,8,9,14],  color:'6500K Daylight',price:'Rp 28–50rb'},
+    {type:'LED Spotlight',        lumens:[340,500,700],         watts:[3,5,7],     color:'6500K/3000K',   price:'Rp 45–85rb'},
+    {type:'LED TubeLamp',         lumens:[1350,2000,2800],      watts:[10,16,22],  color:'6500K Daylight',price:'Rp 55–100rb'},
+  ]},
+  {brand:'Osram',products:[
+    {type:'LED Star Classic A',   lumens:[470,806,1521],        watts:[4.9,7,13],  color:'6500K Daylight',price:'Rp 35–65rb'},
+    {type:'LED Parathom PAR',     lumens:[350,500,750],         watts:[4,6,8],     color:'3000K/4000K',   price:'Rp 80–150rb'},
+    {type:'LED Substitube',       lumens:[900,1600,2000],       watts:[8,14,18],   color:'6500K/4000K',   price:'Rp 65–115rb'},
+  ]},
+  {brand:'Hannochs',products:[
+    {type:'LED Genius',           lumens:[450,800,1050,1500],   watts:[5,8,10,15], color:'6500K Daylight',price:'Rp 15–35rb'},
+    {type:'LED Premium',          lumens:[900,1350,2000],       watts:[9,13,20],   color:'6500K Daylight',price:'Rp 28–55rb'},
+  ]},
+  {brand:'Ecolink',products:[
+    {type:'LED Bulb A60',         lumens:[470,806,1055],        watts:[5,7,9],     color:'6500K Daylight',price:'Rp 20–38rb'},
+    {type:'LED Spotlight AR111',  lumens:[700,900,1100],        watts:[7,9,11],    color:'3000K/6500K',   price:'Rp 55–90rb'},
+  ]},
+  {brand:'Informa',products:[
+    {type:'LED Bulb Standard',    lumens:[450,800,1200],        watts:[5,8,12],    color:'6500K Daylight',price:'Rp 18–32rb'},
+  ]},
+];
+const HEATMAP_STOPS=[
+  {t:0,r:0,g:0,b:220},{t:.15,r:0,g:80,b:255},{t:.30,r:0,g:200,b:200},
+  {t:.50,r:0,g:240,b:40},{t:.65,r:160,g:255,b:0},{t:.80,r:255,g:200,b:0},
+  {t:.92,r:255,g:70,b:0},{t:1,r:255,g:0,b:0},
+];
+const GN=36, GM=36; // FIX #3: reduced grid for better performance
+
+/* ================================================================
+   UI HELPERS  (FIX #4 validation, FIX #1 _pf exposed)
+================================================================ */
+const UI = {
+  // FIX #1: _pf now a standalone utility accessible everywhere
+  pf(id, fallback=0) {
+    const el = document.getElementById(id);
+    if (!el) return fallback;
+    const v = parseFloat(el.value);
+    return isNaN(v) ? fallback : v;
+  },
+  clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); },
+
+  // FIX #4: real-time validation with error message
+  validateDim(input, lo, hi) {
+    const v = parseFloat(input.value);
+    const errId = 'err-' + input.id;
+    const errEl = document.getElementById(errId);
+    if (isNaN(v) || v < lo || v > hi) {
+      input.classList.add('err');
+      if (errEl) errEl.classList.add('show');
+      return false;
+    }
+    input.classList.remove('err');
+    if (errEl) errEl.classList.remove('show');
+    return true;
+  },
+
+  // FIX #10: loading indicator
+  showLoading(msg='Menghitung integral…') {
+    const el = document.getElementById('calcLoading');
+    document.getElementById('loadingTxt').textContent = msg;
+    if (el) el.classList.add('show');
+    const btn = document.getElementById('calcBtn');
+    if (btn) btn.disabled = true;
+  },
+  hideLoading() {
+    const el = document.getElementById('calcLoading');
+    if (el) el.classList.remove('show');
+    const btn = document.getElementById('calcBtn');
+    if (btn) btn.disabled = false;
+  },
+};
+
+/* ================================================================
+   INTEGRAL ENGINE  (FIX #2 shadow, FIX #5 wall coords, FIX #9 error handling)
+================================================================ */
+const IE = (() => {
+
+  function beam(theta, halfRad) {
+    if (theta <= halfRad) return 1;
+    const delta = Math.min(halfRad * .45, .4);
+    const t = (theta - halfRad) / delta;
+    if (t >= 1) return 0;
+    return 1 - t*t*(3 - 2*t);
+  }
+
+  /* FIX #2: Completely rewritten AABB ray intersection — robust & correct */
+  function rayAABB(ox, oy, oz, dx, dy, dz, minX, minY, minZ, maxX, maxY, maxZ) {
+    let tmin = 0, tmax = Infinity;
+    const checkAxis = (o, d, lo, hi) => {
+      if (Math.abs(d) < 1e-8) { if (o < lo || o > hi) return false; return true; }
+      let t1 = (lo - o) / d, t2 = (hi - o) / d;
+      if (t1 > t2) { const tmp=t1; t1=t2; t2=tmp; }
+      tmin = Math.max(tmin, t1);
+      tmax = Math.min(tmax, t2);
+      return tmin <= tmax;
+    };
+    if (!checkAxis(ox, dx, minX, maxX)) return -1;
+    if (!checkAxis(oy, dy, minY, maxY)) return -1;
+    if (!checkAxis(oz, dz, minZ, maxZ)) return -1;
+    return tmin >= 0 ? tmin : tmax;
+  }
+
+  /* FIX #2: Simplified, correct shadow with clear AABB in world/local space */
+  function shadowFactor(px, py, lampPos, wh, objects) {
+    if (!objects || !objects.length) return 1;
+    // Ray from lamp to point on work plane
+    const lpx = lampPos.x, lpy = lampPos.z, lpz = lampPos.y; // scene coords: x,z horizontal; y vertical
+    const tpx = px, tpy = wh, tpz = py;
+    const rdx = tpx - lpx, rdy = tpy - lpy, rdz = tpz - lpz;
+    const len = Math.sqrt(rdx*rdx + rdy*rdy + rdz*rdz);
+    if (len < 1e-6) return 1;
+    const ndx = rdx/len, ndy = rdy/len, ndz = rdz/len;
+
+    for (const obj of objects) {
+      // Transform ray into object local space (rotate around Y)
+      const relx = lpx - obj.cx, rely = lpy - obj.cy, relz = lpz - obj.cz;
+      const co = Math.cos(-obj.rot), si = Math.sin(-obj.rot);
+      const lox = co*relx - si*relz, loz = si*relx + co*relz, loy = rely;
+      const rdlx = co*ndx - si*ndz, rdlz = si*ndx + co*ndz, rdly = ndy;
+
+      const t = rayAABB(
+        lox, loy, loz,
+        rdlx, rdly, rdlz,
+        -obj.hw, -obj.hh, -obj.hd,
+         obj.hw,  obj.hh,  obj.hd
+      );
+      // shadow if intersection is between lamp and target point (with small epsilon)
+      if (t > 0.05 && t < len * 0.97) return 0;
+    }
+    return 1;
+  }
+
+  function pointLux(px, py, lamps, zLamp, wh, objects) {
+    let total = 0;
+    const dz = zLamp - wh;
+    for (const lamp of lamps) {
+      const dx = px - lamp.x, dy = py - lamp.y;
+      const dist2 = dx*dx + dy*dy + dz*dz;
+      if (dist2 < 1e-6) continue;
+      const dist  = Math.sqrt(dist2);
+      const cosT  = dz / dist;
+      if (cosT <= 0.01) continue;
+      const theta = Math.acos(Math.min(1, cosT));
+      const halfR = (lamp.angle / 2) * Math.PI / 180;
+      const bf    = beam(theta, halfR);
+      if (bf <= 0) continue;
+      const sf = shadowFactor(px, py, {x:lamp.x, y:lamp.y, z:zLamp}, wh, objects);
+      // Realistic lux: E = (Φ · cos²θ · B · S) / (π · d²)
+      total += (lamp.lumen * cosT * cosT * bf * sf) / (dist2 * Math.PI);
+    }
+    return total;
+  }
+
+  /* FIX #3: Reduced grid GN=GM=36 (1296 points vs 1936) */
+  function doubleIntegral(lamps, dims, wh, objs) {
+    // FIX #9: defensive null/empty checks
+    if (!lamps || !lamps.length || !dims) {
+      return {avgLux:0,minLux:0,maxLux:0,uniformity:0,grid:[],stdDev:0,ok:true};
+    }
+    try {
+      const {L, W, H} = dims;
+      if (!L || !W || !H) return {avgLux:0,minLux:0,maxLux:0,uniformity:0,grid:[],stdDev:0,ok:true};
+      const dx = L/GN, dy = W/GM;
+      let total = 0;
+      const grid = [];
+      for (let i = 0; i < GN; i++) {
+        for (let j = 0; j < GM; j++) {
+          const px = (i+.5)*dx, py = (j+.5)*dy;
+          const lux = pointLux(px, py, lamps, H, wh, objs);
+          total += lux * dx * dy;
+          grid.push({i, j, px, py, lux});
+        }
+      }
+      const area = L * W;
+      const avgLux = area > 0 ? total / area : 0;
+      const luxV = grid.map(p => p.lux);
+      const minLux = Math.min(...luxV);
+      const maxLux = Math.max(...luxV);
+      const uniformity = avgLux > 0.1 ? minLux / avgLux : 0;
+      const variance = luxV.reduce((s,v) => s + (v - avgLux)**2, 0) / luxV.length;
+      return {avgLux, minLux, maxLux, uniformity, grid, stdDev: Math.sqrt(variance), ok:true};
+    } catch(e) {
+      console.error('doubleIntegral error:', e);
+      return {avgLux:0,minLux:0,maxLux:0,uniformity:0,grid:[],stdDev:0,ok:false,error:e.message};
+    }
+  }
+
+  function recommend(dims, type) {
+    const s = SNI_DB[type] || SNI_DB.office;
+    const area = dims.L * dims.W;
+    const workH = s.hWk || 0;
+    const mountH = dims.H - workH;
+
+    // ─── Step 1: Total lumen menggunakan panduan lumen/m² ───────────────────
+    // Berdasarkan panduan LED Indonesia: lumen ideal = lmpm2_ideal × luas ruangan
+    // Ini lebih akurat dari metode lux murni karena sudah mempertimbangkan
+    // efisiensi pantul dinding dan faktor hunian tipikal
+    const lmpm2 = s.lmpm2_ideal || s.min;          // lumen/m² ideal untuk tipe ruangan
+    const reqLmLumenMethod = lmpm2 * area;           // metode panduan lumen/m²
+    const reqLmSNI = (s.min * area) / (s.cu * s.mf);// metode SNI (lux method)
+    // Gunakan yang lebih besar agar coverage pasti terpenuhi
+    const reqLmTotal = Math.max(reqLmLumenMethod, reqLmSNI);
+
+    // ─── Step 2: S/MH limit ──────────────────────────────────────────────────
+    const isNarrow = (type === 'warehouse');
+    const smhLimit = isNarrow ? 1.2 : 1.5;
+    const maxS = mountH * smhLimit;
+
+    // ─── Step 3: Grid minimum — lampu sesedikit mungkin ─────────────────────
+    let bestNx = 1, bestNy = 1, bestScore = Infinity;
+    for (let nx = 1; nx <= 12; nx++) {
+      for (let ny = 1; ny <= 12; ny++) {
+        const sx = dims.L / nx, sy = dims.W / ny;
+        if (sx > maxS * 1.05 || sy > maxS * 1.05) continue;
+        const n = nx * ny;
+        const cellAR = Math.max(sx/sy, sy/sx);
+        const score = n * 1000 + cellAR * 10;
+        if (score < bestScore) { bestScore = score; bestNx = nx; bestNy = ny; }
+      }
+    }
+
+    const nLamps = bestNx * bestNy;
+    const spacingX = dims.L / bestNx;
+    const spacingY = dims.W / bestNy;
+    const lumenPerLampRaw = reqLmTotal / nLamps;
+    const lumenPerM2actual = reqLmTotal / area;
+
+    // ─── Step 4: Database produk lampu plafon Indonesia ──────────────────────
+    // [lumen, watt, brand, model, type, colorTemp, beamAngle, price]
+    const mktProducts = [
+      // ── PHILIPS ──
+      [500,  6,  'Philips',   'Downlight DN027B 6W',      'Downlight',   '4000K Netral',   100, 'Rp 65rb'],
+      [700,  8,  'Philips',   'Downlight DN027B 8W',      'Downlight',   '4000K Netral',   100, 'Rp 85rb'],
+      [900,  10, 'Philips',   'Downlight DN027B 10W',     'Downlight',   '4000K Netral',   100, 'Rp 105rb'],
+      [1200, 14, 'Philips',   'Downlight DN027B 14W',     'Downlight',   '4000K Netral',   100, 'Rp 130rb'],
+      [600,  7,  'Philips',   'Downlight CL200 7W',       'Downlight',   '6500K Daylight', 100, 'Rp 55rb'],
+      [900,  10, 'Philips',   'Downlight CL200 10W',      'Downlight',   '6500K Daylight', 100, 'Rp 75rb'],
+      [1500, 17, 'Philips',   'Panel LED 17W 30×30cm',    'Panel LED',   '4000K Netral',   120, 'Rp 185rb'],
+      [2200, 24, 'Philips',   'Panel LED 24W 60×30cm',    'Panel LED',   '4000K Netral',   120, 'Rp 245rb'],
+      [3200, 36, 'Philips',   'Panel LED 36W 60×60cm',    'Panel LED',   '4000K Netral',   120, 'Rp 320rb'],
+      [806,  7,  'Philips',   'LED Essential Bulb 7W',    'Bulb Plafon', '6500K Daylight', 200, 'Rp 30rb'],
+      [1521, 13, 'Philips',   'TrueForce Bulb 13W',       'Bulb Plafon', '6500K Daylight', 200, 'Rp 55rb'],
+      [2000, 20, 'Philips',   'TrueForce HO 20W',         'Bulb Plafon', '6500K Daylight', 200, 'Rp 85rb'],
+      // ── PANASONIC ──
+      [500,  5,  'Panasonic', 'Downlight NK26336 5W',     'Downlight',   '6500K Daylight', 100, 'Rp 55rb'],
+      [700,  7,  'Panasonic', 'Downlight NK26337 7W',     'Downlight',   '6500K Daylight', 100, 'Rp 72rb'],
+      [1000, 10, 'Panasonic', 'Downlight NK26338 10W',    'Downlight',   '6500K Daylight', 100, 'Rp 95rb'],
+      [1350, 14, 'Panasonic', 'Downlight NK26339 14W',    'Downlight',   '4000K Netral',   100, 'Rp 125rb'],
+      [1500, 16, 'Panasonic', 'Panel LED 16W 30×30cm',    'Panel LED',   '6500K Daylight', 120, 'Rp 175rb'],
+      [2800, 30, 'Panasonic', 'Panel LED 30W 60×60cm',    'Panel LED',   '6500K Daylight', 120, 'Rp 295rb'],
+      [810,  8,  'Panasonic', 'Neo Daylight Bulb 8W',     'Bulb Plafon', '6500K Daylight', 200, 'Rp 35rb'],
+      [1521, 14, 'Panasonic', 'Neo Daylight Bulb 14W',    'Bulb Plafon', '6500K Daylight', 200, 'Rp 52rb'],
+      // ── OSRAM ──
+      [450,  5,  'Osram',     'Downlight Slim 5W',        'Downlight',   '6500K Daylight', 100, 'Rp 60rb'],
+      [750,  9,  'Osram',     'Downlight Slim 9W',        'Downlight',   '4000K Netral',   100, 'Rp 85rb'],
+      [1100, 13, 'Osram',     'Downlight Slim 13W',       'Downlight',   '4000K Netral',   100, 'Rp 110rb'],
+      [1500, 18, 'Osram',     'Panel LED 18W 30×30cm',    'Panel LED',   '4000K Netral',   120, 'Rp 195rb'],
+      [2400, 30, 'Osram',     'Panel LED 30W 60×60cm',    'Panel LED',   '4000K Netral',   120, 'Rp 310rb'],
+      [806,  7,  'Osram',     'Star Classic Bulb 7W',     'Bulb Plafon', '6500K Daylight', 200, 'Rp 48rb'],
+      [1521, 13, 'Osram',     'Star Classic Bulb 13W',    'Bulb Plafon', '6500K Daylight', 200, 'Rp 65rb'],
+      // ── HANNOCHS ──
+      [450,  5,  'Hannochs',  'Downlight Rondo 5W',       'Downlight',   '6500K Daylight', 100, 'Rp 22rb'],
+      [700,  7,  'Hannochs',  'Downlight Rondo 7W',       'Downlight',   '6500K Daylight', 100, 'Rp 32rb'],
+      [1000, 10, 'Hannochs',  'Downlight Rondo 10W',      'Downlight',   '6500K Daylight', 100, 'Rp 42rb'],
+      [1400, 15, 'Hannochs',  'Downlight Rondo 15W',      'Downlight',   '6500K Daylight', 100, 'Rp 58rb'],
+      [800,  8,  'Hannochs',  'Genius Plus Bulb 8W',      'Bulb Plafon', '6500K Daylight', 200, 'Rp 20rb'],
+      [1050, 10, 'Hannochs',  'Genius Plus Bulb 10W',     'Bulb Plafon', '6500K Daylight', 200, 'Rp 28rb'],
+      [1500, 15, 'Hannochs',  'Genius Plus Bulb 15W',     'Bulb Plafon', '6500K Daylight', 200, 'Rp 35rb'],
+      [2000, 20, 'Hannochs',  'Premium Bulb 20W',         'Bulb Plafon', '6500K Daylight', 200, 'Rp 55rb'],
+      // ── ECOLINK ──
+      [500,  6,  'Ecolink',   'Downlight DL190 6W',       'Downlight',   '6500K Daylight', 100, 'Rp 48rb'],
+      [800,  9,  'Ecolink',   'Downlight DL190 9W',       'Downlight',   '6500K Daylight', 100, 'Rp 62rb'],
+      [1100, 12, 'Ecolink',   'Downlight DL190 12W',      'Downlight',   '6500K Daylight', 100, 'Rp 80rb'],
+      [806,  7,  'Ecolink',   'LED A60 Bulb 7W',          'Bulb Plafon', '6500K Daylight', 200, 'Rp 25rb'],
+      // ── AURORA ──
+      [600,  7,  'Aurora',    'Downlight Slim 7W',        'Downlight',   '6500K Daylight', 100, 'Rp 28rb'],
+      [900,  10, 'Aurora',    'Downlight Slim 10W',       'Downlight',   '6500K Daylight', 100, 'Rp 38rb'],
+      [1400, 15, 'Aurora',    'Downlight Slim 15W',       'Downlight',   '6500K Daylight', 100, 'Rp 52rb'],
+      [2000, 18, 'Aurora',    'Panel LED 18W 30×30cm',    'Panel LED',   '6500K Daylight', 120, 'Rp 85rb'],
+      [3600, 36, 'Aurora',    'Panel LED 36W 60×60cm',    'Panel LED',   '6500K Daylight', 120, 'Rp 155rb'],
+      // ── LUBY ──
+      [450,  5,  'Luby',      'Downlight Bulat 5W',       'Downlight',   '6500K Daylight', 100, 'Rp 18rb'],
+      [700,  7,  'Luby',      'Downlight Bulat 7W',       'Downlight',   '6500K Daylight', 100, 'Rp 25rb'],
+      [1000, 10, 'Luby',      'Downlight Bulat 10W',      'Downlight',   '6500K Daylight', 100, 'Rp 35rb'],
+      [1800, 20, 'Luby',      'Panel LED 20W',            'Panel LED',   '6500K Daylight', 120, 'Rp 75rb'],
+      [3600, 40, 'Luby',      'Panel LED 40W',            'Panel LED',   '6500K Daylight', 120, 'Rp 130rb'],
+    ];
+
+    // Tipe lampu yang direkomendasikan berdasarkan konteks
+    const recType = mountH > 4 ? 'Downlight' : (area > 20 ? 'Panel LED' : 'Downlight');
+
+    // Cocokkan ke produk terbaik
+    let bestProd = null, bestProdScore = Infinity;
+    for (const [lm, w, brand, prod, ptype, cct, beam, price] of mktProducts) {
+      if (lm < lumenPerLampRaw * 0.75) continue;
+      const over  = Math.max(0, (lm - lumenPerLampRaw) / lumenPerLampRaw);
+      const under = lm < lumenPerLampRaw ? (lumenPerLampRaw - lm) / lumenPerLampRaw * 4 : 0;
+      const typeBonus = ptype === recType ? 0 : 0.25;
+      const ps = over * 1.2 + under + w * 0.004 + typeBonus;
+      if (ps < bestProdScore) { bestProdScore = ps; bestProd = {lm, w, brand, prod, type:ptype, cct, beam, price}; }
+    }
+    if (!bestProd) {
+      const last = mktProducts[mktProducts.length - 1];
+      bestProd = {lm:last[0], w:last[1], brand:last[2], prod:last[3], type:last[4], cct:last[5], beam:last[6], price:last[7]};
+    }
+    const {lm:chosenLumen, w:chosenWatt, brand:chosenBrand, prod:chosenProd, type:chosenType, cct:chosenCCT, beam:chosenBeam, price:chosenPrice} = bestProd;
+
+    // Alternatif dari merek berbeda
+    const alts = mktProducts
+      .map(([lm,w,brand,prod,ptype,cct,beam,price]) => ({lm,w,brand,prod,type:ptype,cct,beam,price,
+        score: Math.abs(lm-lumenPerLampRaw)/lumenPerLampRaw + w*0.003 + (ptype===chosenType?0:0.15)}))
+      .filter(a => a.lm >= lumenPerLampRaw * 0.70 && a.brand !== chosenBrand)
+      .sort((a,b) => a.score - b.score)
+      .reduce((acc, a) => { if (!acc.find(x=>x.brand===a.brand)) acc.push(a); return acc; }, [])
+      .slice(0, 3);
+
+    // Posisi lampu — zona terpusat
+    const positions = [];
+    const zoneW = dims.L / bestNx, zoneD = dims.W / bestNy;
+    for (let ix = 0; ix < bestNx; ix++)
+      for (let iy = 0; iy < bestNy; iy++)
+        positions.push({ x: zoneW*(ix+0.5), y: zoneD*(iy+0.5) });
+
+    const angle = isNarrow ? 90 : 120;
+
+    return {
+      reqLm: Math.round(reqLmTotal),
+      reqLmLumenMethod: Math.round(reqLmLumenMethod),
+      reqLmSNI: Math.round(reqLmSNI),
+      reqW: chosenWatt * nLamps,
+      nLamps,
+      lumenPerLampRaw: Math.round(lumenPerLampRaw),
+      lumenPerM2: Math.round(lumenPerM2actual),
+      lmpm2_range: `${s.lmpm2_min}–${s.lmpm2_max}`,
+      lmpm2_ideal: s.lmpm2_ideal,
+      cctRecommended: s.cct,
+      mood: s.mood,
+      lumenPerLamp: chosenLumen,
+      wattPerLamp: chosenWatt,
+      chosenBrand, chosenProd, chosenPrice,
+      chosenType, chosenCCT, chosenBeam,
+      recType, alts, positions,
+      sniMin: s.min, angle,
+      gridNx: bestNx, gridNy: bestNy,
+      spacingX: Math.round(spacingX*100)/100,
+      spacingY: Math.round(spacingY*100)/100,
+      smhX: Math.round(spacingX/mountH*100)/100,
+      smhY: Math.round(spacingY/mountH*100)/100,
+      mountH: Math.round(mountH*100)/100,
+      area: Math.round(area*10)/10,
+    };
+  }
+
+  function recommendBrands(totalLumen, nLamps) {
+    if (!nLamps || !totalLumen) return [];
+    const lumenPerLamp = totalLumen / nLamps;
+    const results = [];
+    for (const brand of LAMP_BRANDS) {
+      for (const prod of brand.products) {
+        let bestIdx = -1, bestDiff = Infinity;
+        prod.lumens.forEach((lm, i) => { const d=Math.abs(lm-lumenPerLamp); if(d<bestDiff){bestDiff=d;bestIdx=i;} });
+        if (bestIdx >= 0) {
+          const lm=prod.lumens[bestIdx], w=prod.watts[bestIdx];
+          const score = Math.max(0, 100 - (Math.abs(lm-lumenPerLamp)/Math.max(lumenPerLamp,1))*100);
+          results.push({brand:brand.brand, type:prod.type, lumen:lm, watt:w, color:prod.color, price:prod.price, score, totalWatt:w*nLamps});
+        }
+      }
+    }
+    results.sort((a,b) => b.score - a.score);
+    return results.slice(0, 5);
+  }
+
+  function heatColor(lux, maxLux) {
+    const t = maxLux > 0 ? Math.min(1, lux / maxLux) : 0;
+    for (let i = 0; i < HEATMAP_STOPS.length-1; i++) {
+      const c0=HEATMAP_STOPS[i], c1=HEATMAP_STOPS[i+1];
+      if (t >= c0.t && t <= c1.t) {
+        const f = (t-c0.t)/(c1.t-c0.t);
+        return {r:(c0.r+f*(c1.r-c0.r))/255, g:(c0.g+f*(c1.g-c0.g))/255, b:(c0.b+f*(c1.b-c0.b))/255};
+      }
+    }
+    return {r:1, g:0, b:0};
+  }
+
+  function pointLuxWall(wx, wy, wz, lamps, zLamp, wallNX, wallNY, objs) {
+    let total = 0;
+    for (const lamp of lamps) {
+      // Vector FROM lamp TO wall point
+      const dx = wx - lamp.x;
+      const dy = wy - lamp.y;
+      const dz = wz - zLamp;   // ≤ 0 (lamp at ceiling, wall point below)
+      const dist2 = dx*dx + dy*dy + dz*dz;
+      if (dist2 < 1e-6) continue;
+      const dist = Math.sqrt(dist2);
+
+      // ── Angle of incidence on wall surface ──────────────────────────────
+      // Ray direction (lamp→surface): (dx,dy,dz)/dist
+      // Wall inward normal (into room): (wallNX,wallNY,0)
+      // cosIncidence = dot( -ray_dir , wall_normal )
+      //              = -(dx*wallNX + dy*wallNY) / dist
+      // (We negate because Lambert's law uses the angle between the
+      //  INCOMING light direction and the surface normal, i.e. the reversed ray)
+      const cosIncidence = -(dx*wallNX + dy*wallNY) / dist;
+      if (cosIncidence < 0.01) continue; // lamp behind or coplanar with wall
+
+      // ── Beam angle from lamp's downward axis ────────────────────────────
+      // cosBeam = -dz/dist  (= cos of angle from straight-down)
+      const cosBeam = -dz / dist;
+      if (cosBeam < 0.001) continue;
+
+      const theta = Math.acos(Math.min(1.0, cosBeam));
+      const halfR = (lamp.angle / 2.0) * Math.PI / 180.0;
+      const bf    = beam(theta, halfR);
+      if (bf <= 0) continue;
+
+      // Shadow check — treat wall point as target at height wz
+      const sf = shadowFactor(wx, wy, { x: lamp.x, y: lamp.y, z: zLamp }, wz, objs);
+
+      // E = (Φ · cosBeam · cosIncidence · BF · SF) / (π · d²)
+      total += (lamp.lumen * cosBeam * cosIncidence * bf * sf) / (dist2 * Math.PI);
+    }
+    return total;
+  }
+
+  return {doubleIntegral, recommend, recommendBrands, heatColor, pointLux, pointLuxWall};
+})();
+
+/* ================================================================
+   SCENE 3D
+================================================================ */
+const S3D = (() => {
+  let _ren,_scene,_cam;
+  let _roomGrp=null, _floorHeat=null, _wallHeats=[];
+  let _lampMeshes=[],_lampLights=[],_lampRings=[],_lampCones=[];
+  let _objMeshes=[];
+  let _shadowsOn=true,_floorHeatOn=true,_wallHeatOn=true,_conesOn=true;
+  let _isDrag=false,_dragType=null,_dragIdx=null,_dragPlane=null;
+  let _onMove=null,_onEnd=null;
+  const _ray=new THREE.Raycaster();
+  const _orb={active:false,lx:0,ly:0,theta:.65,phi:1.05,rad:13,tt:.65,tp:1.05,tr:13};
+  let _rL=6,_rW=6,_rH=3;
+
+  function init(cid, onMove, onEnd) {
+    _onMove=onMove; _onEnd=onEnd;
+    const canvas=document.getElementById(cid);
+    const wrap=canvas.parentElement;
+    const W=wrap.clientWidth||800, H=wrap.clientHeight||600;
+    _ren=new THREE.WebGLRenderer({canvas, antialias:true, powerPreference:'high-performance'});
+    _ren.setPixelRatio(Math.min(devicePixelRatio,2));
+    _ren.setClearColor(0x03030e);
+    _ren.shadowMap.enabled=true;
+    _ren.shadowMap.type=THREE.PCFSoftShadowMap;
+    _ren.setSize(W,H);
+    _scene=new THREE.Scene();
+    _scene.fog=new THREE.FogExp2(0x03030e,.025);
+    _cam=new THREE.PerspectiveCamera(48,W/H,.1,400);
+    _scene.add(new THREE.AmbientLight(0x090920,1.5));
+    _scene.add(new THREE.HemisphereLight(0x101142,0x080815,.7));
+    _dragPlane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
+    const wp=wrap;
+    wp.addEventListener('mousedown',_md);
+    wp.addEventListener('mousemove',_mm);
+    wp.addEventListener('mouseup',_mu);
+    wp.addEventListener('mouseleave',_mu);
+    wp.addEventListener('wheel',_mw,{passive:true});
+    wp.addEventListener('touchstart',_ts,{passive:false});
+    wp.addEventListener('touchmove',_tm,{passive:false});
+    wp.addEventListener('touchend',_te,{passive:true});
+    window.addEventListener('resize',_rsz);
+    _loop();
+  }
+
+  function _updCam() {
+    const {theta,phi,rad}=_orb;
+    _cam.position.set(rad*Math.sin(phi)*Math.sin(theta), rad*Math.cos(phi)+_rH*.25, rad*Math.sin(phi)*Math.cos(theta));
+    _cam.lookAt(0,_rH*.45,0);
+  }
+
+  function buildRoom(dims) {
+    if (_roomGrp){ _scene.remove(_roomGrp); _roomGrp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material&&!Array.isArray(o.material))o.material.dispose();}); }
+    // Always clear heatmaps when room geometry changes — they reference old L/W/H
+    if (_floorHeat){ _scene.remove(_floorHeat); _floorHeat.geometry.dispose(); _floorHeat.material.dispose(); _floorHeat=null; }
+    _wallHeats.forEach(m=>{_scene.remove(m);if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();});
+    _wallHeats=[];
+    const {L,W,H}=dims;
+    _roomGrp=new THREE.Group();
+    // Floor
+    const fl=new THREE.Mesh(new THREE.PlaneGeometry(L,W,Math.round(L*2),Math.round(W*2)), new THREE.MeshLambertMaterial({color:0x0a0a1c,side:THREE.DoubleSide}));
+    fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; _roomGrp.add(fl);
+    // Grid
+    const gr=new THREE.GridHelper(Math.max(L,W),Math.round(Math.max(L,W)),0x161640,0x101030);
+    gr.position.y=.005; _roomGrp.add(gr);
+    // 4 individual walls with proper normals
+    const wallMat=()=>new THREE.MeshLambertMaterial({color:0x141430,transparent:true,opacity:.08,side:THREE.FrontSide,depthWrite:false});
+    [
+      {geo:new THREE.PlaneGeometry(L,H),pos:[0,H/2,-W/2],ry:0},
+      {geo:new THREE.PlaneGeometry(L,H),pos:[0,H/2, W/2],ry:Math.PI},
+      {geo:new THREE.PlaneGeometry(W,H),pos:[-L/2,H/2,0],ry:Math.PI/2},
+      {geo:new THREE.PlaneGeometry(W,H),pos:[ L/2,H/2,0],ry:-Math.PI/2},
+    ].forEach(w=>{
+      const m=new THREE.Mesh(w.geo,wallMat());
+      m.position.set(...w.pos); m.rotation.y=w.ry;
+      m.receiveShadow=true; _roomGrp.add(m);
+    });
+    // Wireframe bounding box
+    const ed=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(L,H,W)), new THREE.LineBasicMaterial({color:0x222255,transparent:true,opacity:.5}));
+    ed.position.set(0,H/2,0); _roomGrp.add(ed);
+    // Ceiling wireframe
+    const cg=new THREE.Mesh(new THREE.PlaneGeometry(L,W,Math.round(L),Math.round(W)), new THREE.MeshBasicMaterial({color:0x0c0c28,transparent:true,opacity:.2,side:THREE.DoubleSide,wireframe:true}));
+    cg.rotation.x=Math.PI/2; cg.position.y=H; _roomGrp.add(cg);
+    // Meter dots
+    const dg=new THREE.SphereGeometry(.04,6,6), dm=new THREE.MeshBasicMaterial({color:0x252558,transparent:true,opacity:.5});
+    for(let x=0;x<=L;x++){const d=new THREE.Mesh(dg,dm);d.position.set(x-L/2,.01,-W/2);_roomGrp.add(d);}
+    for(let z=0;z<=W;z++){const d=new THREE.Mesh(dg,dm);d.position.set(-L/2,.01,z-W/2);_roomGrp.add(d);}
+    _scene.add(_roomGrp);
+    _updCam();
+  }
+
+  function buildLamps(lamps, dims) {
+    _lampMeshes.forEach(m=>{_scene.remove(m);m.geometry.dispose();m.material.dispose();});
+    _lampLights.forEach(l=>_scene.remove(l));
+    _lampRings.forEach(r=>{_scene.remove(r);if(r.geometry)r.geometry.dispose();if(r.material)r.material.dispose();});
+    _lampCones.forEach(c=>{_scene.remove(c);if(c.geometry)c.geometry.dispose();if(c.material)c.material.dispose();});
+    _lampMeshes=[];_lampLights=[];_lampRings=[];_lampCones=[];
+    const {L,W,H}=dims, cx=L/2, cz=W/2;
+
+    lamps.forEach((lamp,i)=>{
+      const wx=lamp.x-cx, wz=lamp.y-cz;
+      const lampY=H-0.07;
+
+      // Bulb sphere
+      const mesh=new THREE.Mesh(new THREE.SphereGeometry(.12,14,14),new THREE.MeshBasicMaterial({color:0xfff6cc}));
+      mesh.position.set(wx,lampY,wz);
+      mesh.userData={type:'lamp',idx:i};
+      _scene.add(mesh); _lampMeshes.push(mesh);
+
+      // Fixture housing
+      const fix=new THREE.Mesh(new THREE.CylinderGeometry(.16,.13,.08,16),new THREE.MeshLambertMaterial({color:0xdddddd}));
+      fix.position.set(wx,H-0.04,wz);
+      _scene.add(fix); _lampRings.push(fix);
+
+      // Point light
+      const inten=Math.max(.4,Math.min(6,lamp.lumen/600));
+      const pl=new THREE.PointLight(0xfff5e0,inten,H*6,1.5);
+      pl.position.set(wx,lampY,wz);
+      pl.castShadow=_shadowsOn;
+      pl.shadow.mapSize.set(512,512);
+      pl.shadow.camera.near=.1;
+      pl.shadow.camera.far=H*6;
+      _scene.add(pl); _lampLights.push(pl);
+
+      // Cone
+      const halfR=(lamp.angle/2)*Math.PI/180;
+      const cH=lampY;
+      const cR=Math.min(Math.tan(halfR)*cH,Math.min(dims.L,dims.W)*0.45);
+      const cone=new THREE.Mesh(
+        new THREE.ConeGeometry(cR,cH,32,1,true),
+        new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:_conesOn?0.04:0,side:THREE.FrontSide,depthWrite:false})
+      );
+      cone.position.set(wx,lampY-cH/2,wz);
+      cone.visible=_conesOn;
+      _scene.add(cone); _lampCones.push(cone);
+
+      // Edge lines
+      [[0],[Math.PI]].forEach(([a])=>{
+        const ex=wx+Math.sin(a)*cR, ez=wz+Math.cos(a)*cR;
+        const line=new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(wx,lampY,wz),new THREE.Vector3(ex,0.02,ez)]),
+          new THREE.LineBasicMaterial({color:0xffeebb,transparent:true,opacity:_conesOn?0.18:0,depthWrite:false})
+        );
+        line.visible=_conesOn;
+        _scene.add(line); _lampCones.push(line);
+      });
+
+      // Store per-lamp references for fast update
+      mesh.userData.fix=fix; mesh.userData.pl=pl;
+      mesh.userData.cone=cone; mesh.userData.cH=cH; mesh.userData.cR=cR;
+    });
+  }
+
+  function updateLampPos(lamps, dims) {
+    const cx=dims.L/2, cz=dims.W/2;
+    const lampY=dims.H-0.07;
+
+    lamps.forEach((lamp,i)=>{
+      const mesh=_lampMeshes[i]; if(!mesh) return;
+      const wx=lamp.x-cx, wz=lamp.y-cz;
+
+      // Move bulb
+      mesh.position.set(wx,lampY,wz);
+      // Move point light
+      const pl=mesh.userData.pl||_lampLights[i];
+      if(pl) pl.position.set(wx,lampY,wz);
+      // Move fixture
+      if(mesh.userData.fix) mesh.userData.fix.position.set(wx,dims.H-0.04,wz);
+      // Move cone (centre = tip - halfHeight)
+      if(mesh.userData.cone) mesh.userData.cone.position.set(wx,lampY-mesh.userData.cH/2,wz);
+    });
+
+    // Rebuild edge lines (baked geometry — must recreate on move)
+    const oldLines=_lampCones.filter(c=>c.isLine);
+    oldLines.forEach(l=>{_scene.remove(l);if(l.geometry)l.geometry.dispose();if(l.material)l.material.dispose();});
+    _lampCones=_lampCones.filter(c=>!c.isLine);
+
+    if(_conesOn){
+      lamps.forEach((lamp,i)=>{
+        const mesh=_lampMeshes[i]; if(!mesh) return;
+        const wx=lamp.x-cx, wz=lamp.y-cz;
+        const cR=mesh.userData.cR||0.5;
+        [[0],[Math.PI]].forEach(([a])=>{
+          const ex=wx+Math.sin(a)*cR, ez=wz+Math.cos(a)*cR;
+          const line=new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(wx,lampY,wz),new THREE.Vector3(ex,0.02,ez)]),
+            new THREE.LineBasicMaterial({color:0xffeebb,transparent:true,opacity:0.18,depthWrite:false})
+          );
+          _scene.add(line); _lampCones.push(line);
+        });
+      });
+    }
+  }
+
+  function buildObjects(objs, dims) {
+    _objMeshes.forEach(m=>{_scene.remove(m);if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();});
+    _objMeshes=[];
+    const {L,W}=dims, cx=L/2, cz=W/2;
+    objs.forEach((obj,i)=>{
+      const def=OBJ_DB[obj.type]||OBJ_DB.desk;
+      const geo=def.round ? new THREE.CylinderGeometry(def.w/2,def.w/2,def.h,24) : new THREE.BoxGeometry(def.w,def.h,def.d);
+      const mesh=new THREE.Mesh(geo, new THREE.MeshLambertMaterial({color:def.color}));
+      mesh.position.set(obj.x-cx, def.h/2, obj.y-cz);
+      mesh.rotation.y=obj.rot;
+      mesh.castShadow=true; mesh.receiveShadow=true;
+      mesh.userData={type:'obj', idx:i};
+      // Edge highlight
+      const edges=new THREE.LineSegments(new THREE.EdgesGeometry(geo), new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.25}));
+      mesh.add(edges);
+      _scene.add(mesh); _objMeshes.push(mesh);
+    });
+  }
+
+  function updateObjPos(objs, dims) {
+    const cx=dims.L/2, cz=dims.W/2;
+    objs.forEach((obj,i)=>{
+      if (_objMeshes[i]) {
+        const def=OBJ_DB[obj.type]||OBJ_DB.desk;
+        _objMeshes[i].position.set(obj.x-cx, def.h/2, obj.y-cz);
+        _objMeshes[i].rotation.y=obj.rot;
+      }
+    });
+  }
+
+  /* ── FLOOR HEATMAP ── */
+  function buildFloorHeatmap(result, dims, maxLux) {
+    // Always dispose old mesh first
+    if (_floorHeat) {
+      _scene.remove(_floorHeat);
+      _floorHeat.geometry.dispose();
+      _floorHeat.material.dispose();
+      _floorHeat = null;
+    }
+    if (!result || !result.grid || !result.grid.length || !_floorHeatOn) return;
+
+    const {L, W} = dims;
+    // Use GN-1 segs so vertex count = GN×GM exactly matching grid cells
+    const segsX = GN - 1, segsY = GM - 1;
+    const geo = new THREE.PlaneGeometry(L, W, segsX, segsY);
+
+    // Build a 2D lookup: luxGrid[i][j] = lux value at cell (i,j)
+    const luxGrid = Array.from({length: GN}, () => new Float32Array(GM));
+    result.grid.forEach(({i, j, lux}) => {
+      if (i < GN && j < GM) luxGrid[i][j] = lux;
+    });
+
+    const pos = geo.attributes.position;
+    const colors = new Float32Array(pos.count * 3);
+    const vertsX = segsX + 1; // = GN
+    const vertsY = segsY + 1; // = GM
+
+    for (let vi = 0; vi < pos.count; vi++) {
+      // PlaneGeometry vertex layout: row-major, left-to-right, top-to-bottom in local space
+      // local x ∈ [-L/2, L/2], local y ∈ [-W/2, W/2] (then rotated to floor)
+      const col = vi % vertsX;               // 0..GN-1
+      const row = Math.floor(vi / vertsX);   // 0..GM-1
+      // Map to room coords: col→i (X axis), row→j (Y axis)
+      const ci = Math.min(col, GN - 1);
+      const rj = Math.min(row, GM - 1);
+      const lux = luxGrid[ci][rj];
+      const c = IE.heatColor(lux, maxLux);
+      colors[vi * 3]     = c.r;
+      colors[vi * 3 + 1] = c.g;
+      colors[vi * 3 + 2] = c.b;
+    }
+
+    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+    _floorHeat = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+      vertexColors: true,
+      transparent: true,
+      opacity: .72,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    }));
+    _floorHeat.rotation.x = -Math.PI / 2;
+    _floorHeat.position.set(0, .015, 0);
+    _floorHeat.visible = _floorHeatOn;
+    _scene.add(_floorHeat);
+  }
+
+  /* ── WALL HEATMAPS ── */
+  function buildWallHeatmaps(lamps, dims, objs, maxLux) {
+    _wallHeats.forEach(m => {
+      _scene.remove(m);
+      if (m.geometry) m.geometry.dispose();
+      if (m.material) m.material.dispose();
+    });
+    _wallHeats = [];
+    if (!_wallHeatOn || !lamps.length) return;
+
+    const {L, W, H} = dims;
+    const segsH  = 27, segsV  = 17;
+    const vertsH = segsH + 1, vertsV = segsV + 1;
+    const INSET  = 0.01; // push mesh inward to avoid z-fighting
+
+    const wallDefs = [
+      { w:L, posX:0,        posY:H/2, posZ:-(W/2-INSET), rotY:0,
+        toWorld:(u,v)=>({wx:u*L,         wy:0, wz:v*H}), nx:0,  ny:1  },
+      { w:L, posX:0,        posY:H/2, posZ: (W/2-INSET), rotY:Math.PI,
+        toWorld:(u,v)=>({wx:(1-u)*L,     wy:W, wz:v*H}), nx:0,  ny:-1 },
+      { w:W, posX:-(L/2-INSET), posY:H/2, posZ:0, rotY:Math.PI/2,
+        toWorld:(u,v)=>({wx:0,   wy:(1-u)*W, wz:v*H}), nx:1,  ny:0  },
+      { w:W, posX: (L/2-INSET), posY:H/2, posZ:0, rotY:-Math.PI/2,
+        toWorld:(u,v)=>({wx:L,   wy:u*W,     wz:v*H}), nx:-1, ny:0  },
+    ];
+
+    // ── Step 1: sample ALL wall lux values, compute per-wall max ──────────
+    // CRITICAL: use per-wall maxLux, NOT a global max across all walls.
+    // When lamp is near a corner, nearby walls get very high lux (3000+)
+    // while far walls get low lux (~9). With a global max, far walls render
+    // with t≈0.003 → near-black → invisible.
+    // Per-wall normalization ensures every wall always shows its full gradient.
+    const allWallSamples = wallDefs.map(wd => {
+      const samples = [];
+      let wallMax = 0;
+      for (let vi = 0; vi < vertsH * vertsV; vi++) {
+        const col = vi % vertsH, row = Math.floor(vi / vertsH);
+        const u = col / segsH, v = 1.0 - row / segsV;
+        const {wx, wy, wz} = wd.toWorld(u, v);
+        const lux = IE.pointLuxWall(wx, wy, wz, lamps, H, wd.nx, wd.ny, objs);
+        if (lux > wallMax) wallMax = lux;
+        samples.push(lux);
+      }
+      return { samples, wallMax: Math.max(wallMax, 1) };
+    });
+
+    // ── Step 2: build geometry with per-wall color normalization ───────────
+    wallDefs.forEach((wd, wi) => {
+      const { samples, wallMax } = allWallSamples[wi];
+      const geo = new THREE.PlaneGeometry(wd.w, H, segsH, segsV);
+      const colors = new Float32Array(vertsH * vertsV * 3);
+
+      for (let vi = 0; vi < vertsH * vertsV; vi++) {
+        const c = IE.heatColor(samples[vi], wallMax);
+        colors[vi*3]   = c.r;
+        colors[vi*3+1] = c.g;
+        colors[vi*3+2] = c.b;
+      }
+
+      geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({
+        vertexColors:  true,
+        transparent:   true,
+        opacity:       0.38,
+        side:          THREE.DoubleSide,
+        depthWrite:    false,
+        depthTest:     false,
+      }));
+      mesh.position.set(wd.posX, wd.posY, wd.posZ);
+      mesh.rotation.y = wd.rotY;
+      mesh.renderOrder = 2;       // after room walls (renderOrder 0)
+      mesh.visible = _wallHeatOn;
+      _scene.add(mesh);
+      _wallHeats.push(mesh);
+    });
+  }
+
+  function setFloorHeatVisible(v){_floorHeatOn=v; if(_floorHeat)_floorHeat.visible=v;}
+  function setWallHeatVisible(v){_wallHeatOn=v; _wallHeats.forEach(m=>m.visible=v);}
+  function setShadows(v){
+    _shadowsOn=v;
+    _lampLights.forEach(l=>{l.castShadow=v;});
+  }
+  /* Toggle cone visibility — handles both Mesh cones and Line edges */
+  function setConesVisible(v){
+    _conesOn=v;
+    _lampCones.forEach(c=>{
+      c.visible=v;
+      if(c.material){
+        if(c.isMesh) c.material.opacity = v ? 0.10 : 0;
+        else if(c.isLine) c.material.opacity = v ? 0.25 : 0;
+      }
+    });
+  }
+  function setOrbitR(r){_orb.rad=r; _orb.tr=r;}
+  function setRoom(d){_rL=d.L; _rW=d.W; _rH=d.H;}
+
+  function _loop(){
+    requestAnimationFrame(_loop);
+    const f=.1;
+    _orb.theta+=(_orb.tt-_orb.theta)*f;
+    _orb.phi+=(_orb.tp-_orb.phi)*f;
+    _orb.rad+=(_orb.tr-_orb.rad)*f;
+    _updCam();
+    _ren.render(_scene,_cam);
+  }
+
+  function _getV(e,wrap){const r=wrap.getBoundingClientRect();return new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);}
+  function _pick(mv){
+    _ray.setFromCamera(mv,_cam);
+    const hits=_ray.intersectObjects([..._lampMeshes,..._objMeshes],false);
+    return hits.length?hits[0].object.userData:null;
+  }
+  function _md(e){
+    const mv=_getV(e,e.currentTarget), h=_pick(mv);
+    if(h){_isDrag=true;_dragType=h.type;_dragIdx=h.idx;e.preventDefault();}
+    else{_orb.active=true;_orb.lx=e.clientX;_orb.ly=e.clientY;}
+  }
+  function _mm(e){
+    if(_isDrag){
+      const mv=_getV(e,e.currentTarget);_ray.setFromCamera(mv,_cam);
+      _dragPlane.constant=-_rH;
+      const pt=new THREE.Vector3();
+      if(_ray.ray.intersectPlane(_dragPlane,pt)){
+        const nx=UI.clamp(pt.x+_rL/2,.3,_rL-.3), ny=UI.clamp(pt.z+_rW/2,.3,_rW-.3);
+        if(_onMove)_onMove(_dragType,_dragIdx,nx,ny);
+      }
+      e.preventDefault();return;
+    }
+    if(_orb.active){
+      _orb.tt-=(e.clientX-_orb.lx)*.007;
+      _orb.tp=UI.clamp(_orb.tp+(e.clientY-_orb.ly)*.006,.18,Math.PI*.47);
+      _orb.lx=e.clientX;_orb.ly=e.clientY;
+    }
+  }
+  function _mu(){if(_isDrag&&_onEnd)_onEnd();_isDrag=false;_dragType=null;_dragIdx=null;_orb.active=false;}
+  function _mw(e){_orb.tr=UI.clamp(_orb.tr+e.deltaY*.02,3,55);}
+  function _ts(e){
+    const t=e.touches[0], wrap=e.currentTarget;
+    const r=wrap.getBoundingClientRect();
+    const mv=new THREE.Vector2((t.clientX-r.left)/r.width*2-1,-((t.clientY-r.top)/r.height)*2+1);
+    const h=_pick(mv);
+    if(h){_isDrag=true;_dragType=h.type;_dragIdx=h.idx;e.preventDefault();}
+    else{_orb.active=true;_orb.lx=t.clientX;_orb.ly=t.clientY;}
+  }
+  function _tm(e){
+    const t=e.touches[0], wrap=e.currentTarget;
+    if(_isDrag){
+      const r=wrap.getBoundingClientRect();
+      const mv=new THREE.Vector2((t.clientX-r.left)/r.width*2-1,-((t.clientY-r.top)/r.height)*2+1);
+      _ray.setFromCamera(mv,_cam);_dragPlane.constant=-_rH;
+      const pt=new THREE.Vector3();
+      if(_ray.ray.intersectPlane(_dragPlane,pt)){if(_onMove)_onMove(_dragType,_dragIdx,UI.clamp(pt.x+_rL/2,.3,_rL-.3),UI.clamp(pt.z+_rW/2,.3,_rW-.3));}
+      e.preventDefault();return;
+    }
+    if(_orb.active&&e.touches.length===1){
+      _orb.tt-=(t.clientX-_orb.lx)*.007;
+      _orb.tp=UI.clamp(_orb.tp+(t.clientY-_orb.ly)*.006,.18,Math.PI*.47);
+      _orb.lx=t.clientX;_orb.ly=t.clientY;
+      e.preventDefault();
+    }
+  }
+  function _te(){if(_isDrag&&_onEnd)_onEnd();_isDrag=false;_dragType=null;_dragIdx=null;_orb.active=false;}
+  function _rsz(){const wrap=_ren.domElement.parentElement;const W=wrap.clientWidth,H=wrap.clientHeight;if(!W||!H)return;_cam.aspect=W/H;_cam.updateProjectionMatrix();_ren.setSize(W,H);}
+
+  return {init,buildRoom,buildLamps,updateLampPos,buildObjects,updateObjPos,buildFloorHeatmap,buildWallHeatmaps,setFloorHeatVisible,setWallHeatVisible,setShadows,setConesVisible,setOrbitR,setRoom};
+})();
+
+/* ================================================================
+   APP CONTROLLER  — All fixes applied
+================================================================ */
+const App = (() => {
+  let _rooms=[], _curId=0, _idc=0;
+  // FIX #1: _pf exposed via UI.pf — no more scope issues
+  function _pf(id,fb=0){ return UI.pf(id,fb); }
+  function _cur(){ return _rooms.find(r=>r.id===_curId)||_rooms[0]||null; }
+
+  function init(){
+    S3D.init('c3d',_onDragMove,_onDragEnd);
+    addRoom('office');
+  }
+
+  /* FIX #8: rooms simply share the same 3D scene (single scene, swap geometry on tab switch).
+     Each room is a complete independent data set. The active room is always rendered. */
+  function addRoom(presetKey){
+    const p=PRESETS_DB[presetKey||'office']||PRESETS_DB.office;
+    const s=SNI_DB[p.type]||SNI_DB.office;
+    const id=++_idc;
+    const room={id, name:`Ruangan ${_rooms.length+1}`, dims:{L:p.L,W:p.W,H:p.H}, type:p.type, wh:s.hWk, lamps:[], objects:[]};
+    _rooms.push(room);
+    _curId=id;
+    _renderTabs();
+    _applyFormFromRoom();
+    const rec=IE.recommend(room.dims,room.type);
+    room.lamps=rec.positions.map((pos,i)=>({x:pos.x,y:pos.y,lumen:rec.lumenPerLamp,angle:rec.angle,id:`lp_${++_idc}`}));
+    _rebuild();
+  }
+
+  function deleteRoom(id){
+    if(_rooms.length<=1){alert('Minimal satu ruangan!');return;}
+    _rooms=_rooms.filter(r=>r.id!==id);
+    if(_curId===id)_curId=_rooms[0].id;
+    _renderTabs();
+    _switchTo(_curId);
+  }
+
+  function switchRoom(id){_curId=id;_renderTabs();_switchTo(id);}
+
+  function _switchTo(id){
+    const r=_rooms.find(x=>x.id===id);
+    if(!r)return;
+    _applyFormFromRoom();
+    _rebuild();
+    document.getElementById('ovMode').textContent=`${r.name} — ${SNI_DB[r.type]?.name||''}`;
+  }
+
+  function _applyFormFromRoom(){
+    const r=_cur(); if(!r)return;
+    document.getElementById('rL').value=r.dims.L;
+    document.getElementById('rW').value=r.dims.W;
+    document.getElementById('rH').value=r.dims.H;
+    document.getElementById('roomType').value=r.type;
+    document.getElementById('wh').value=r.wh;
+    document.getElementById('preset').value='custom';
+    // Clear any validation errors
+    ['rL','rW','rH'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('err');const er=document.getElementById('err-'+id);if(er)er.classList.remove('show');});
+  }
+
+  function _renderTabs(){
+    const el=document.getElementById('rtabs');
+    if(!el)return;
+    el.innerHTML=_rooms.map(r=>`
+      <button class="rt${r.id===_curId?' active':''}" onclick="App.switchRoom(${r.id})">
+        ${r.name}
+        ${_rooms.length>1?`<button class="rt-del" onclick="event.stopPropagation();App.deleteRoom(${r.id})">×</button>`:''}
+      </button>`).join('')+
+      `<button class="rt-add" onclick="App.addRoom()">+ Ruangan Baru</button>`;
+  }
+
+  // FIX #1: rebuildRoom uses _pf which now properly resolves
+  function rebuildRoom(){
+    const r=_cur(); if(!r)return;
+    // Validate all dimension inputs first
+    const L=_pf('rL',6), W=_pf('rW',6), H=_pf('rH',3);
+    const vL=UI.validateDim(document.getElementById('rL'),2,40);
+    const vW=UI.validateDim(document.getElementById('rW'),2,40);
+    const vH=UI.validateDim(document.getElementById('rH'),2,12);
+    if(!vL||!vW||!vH){return;} // FIX #4: stop if validation fails
+
+    r.dims={L:UI.clamp(L,2,40), W:UI.clamp(W,2,40), H:UI.clamp(H,2,12)};
+    r.type=document.getElementById('roomType').value;
+    r.wh=UI.clamp(_pf('wh',.8),0,r.dims.H-0.1);
+    // FIX #4: clamp lamp positions to new room bounds
+    r.lamps=r.lamps.map(l=>({...l, x:UI.clamp(l.x,.3,r.dims.L-.3), y:UI.clamp(l.y,.3,r.dims.W-.3)}));
+    r.objects=r.objects.map(o=>{const def=OBJ_DB[o.type]||OBJ_DB.desk;return{...o,x:UI.clamp(o.x,def.w/2+.1,r.dims.L-def.w/2-.1),y:UI.clamp(o.y,def.d/2+.1,r.dims.W-def.d/2-.1)};});
+    r.name=`Ruangan ${_rooms.indexOf(r)+1} (${SNI_DB[r.type]?.name||''})`;
+    _renderTabs();
+    document.getElementById('ovMode').textContent=r.name;
+    _rebuild();
+  }
+
+  function onRoomTypeChange(){
+    const r=_cur();if(!r)return;
+    r.type=document.getElementById('roomType').value;
+    _renderAutoRec();_rebuild();
+  }
+
+  function applyPreset(key){
+    if(key==='custom')return;
+    const p=PRESETS_DB[key]; if(!p)return;
+    const r=_cur(); if(!r)return;
+    r.dims={L:p.L,W:p.W,H:p.H};
+    r.type=p.type;
+    r.wh=SNI_DB[p.type]?.hWk||.8;
+    document.getElementById('roomType').value=p.type;
+    document.getElementById('wh').value=r.wh;
+    _applyFormFromRoom();
+    const rec=IE.recommend(r.dims,r.type);
+    r.lamps=rec.positions.map((pos,i)=>({x:pos.x,y:pos.y,lumen:rec.lumenPerLamp,angle:rec.angle,id:`lp_${++_idc}`}));
+    r.objects=[];
+    _rebuild();
+  }
+
+  function _renderAutoRec(){
+    const r=_cur(); if(!r)return;
+    const rec=IE.recommend(r.dims,r.type);
+    const s=SNI_DB[r.type];
+    const totalW=rec.wattPerLamp*rec.nLamps;
+    const area=r.dims.L*r.dims.W;
+    const wpersqm=(totalW/area).toFixed(1);
+    document.getElementById('autoRec').innerHTML=`
+      <div class="rt2">✦ Layout Optimal — ${s?.name||r.type}</div>
+      <div class="rb2">
+        Susunan: <strong>${rec.gridNx} × ${rec.gridNy} = ${rec.nLamps} lampu</strong><br>
+        Jarak: <strong>${rec.spacingX} × ${rec.spacingY} m</strong> (S/MH: ${rec.smhX}×${rec.smhY})<br>
+        Per Lampu: <strong>${rec.lumenPerLamp.toLocaleString('id-ID')} lm / ${rec.wattPerLamp} W</strong><br>
+        Total: <strong>${totalW} W</strong> · ${wpersqm} W/m² · SNI min: <strong>${rec.sniMin} lx</strong>
+      </div>`;
+    _renderSmartRec(rec, r);
+  }
+
+  function _renderSmartRec(rec, r) {
+    const el = document.getElementById('smartRec'); if (!el) return;
+    const area = r.dims.L * r.dims.W;
+    const totalW = rec.wattPerLamp * rec.nLamps;
+    const totalLm = rec.lumenPerLamp * rec.nLamps;
+    const estPriceNum = parseInt(rec.chosenPrice.replace(/[^0-9]/g,'')) * rec.nLamps;
+
+    const typeColor = {'Downlight':'#14b8a6','Panel LED':'#818cf8','Bulb Plafon':'#f59e0b','Spotlight':'#a855f7'}[rec.chosenType]||'#818cf8';
+
+    // Lumen sufficiency bar (lm/m² actual vs ideal)
+    const lmPct = Math.min(100, Math.round((rec.lumenPerM2 / rec.lmpm2_ideal) * 100));
+    const lmBarColor = lmPct >= 90 ? '#22c55e' : lmPct >= 65 ? '#f59e0b' : '#ef4444';
+    const lmStatus = lmPct >= 90 ? '✓ Ideal' : lmPct >= 65 ? '⚠ Cukup' : '✗ Kurang';
+
+    el.innerHTML = `
+      <!-- PANDUAN LUMEN -->
+      <div style="background:rgba(91,98,239,.08);border:1px solid rgba(91,98,239,.2);border-radius:8px;padding:10px;margin-bottom:8px">
+        <div style="font-size:9px;font-weight:700;color:var(--blu2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">📖 Panduan Lumen — ${SNI_DB[r.type]?.name||r.type}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px">
+          <div style="background:rgba(0,0,0,.2);border-radius:6px;padding:7px;text-align:center">
+            <div style="font-size:13px;font-weight:700;color:var(--teal)">${rec.lmpm2_range}</div>
+            <div style="font-size:9px;color:var(--t2);margin-top:1px">Rentang lm/m²</div>
+          </div>
+          <div style="background:rgba(0,0,0,.2);border-radius:6px;padding:7px;text-align:center">
+            <div style="font-size:13px;font-weight:700;color:var(--amb)">${rec.lmpm2_ideal}</div>
+            <div style="font-size:9px;color:var(--t2);margin-top:1px">Target ideal lm/m²</div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--t1);margin-bottom:4px">🌡 Warna Cahaya: <strong style="color:var(--t0)">${rec.cctRecommended}</strong></div>
+        <div style="font-size:10px;color:var(--t1)">✨ Suasana: <strong style="color:var(--t0)">${rec.mood}</strong></div>
+      </div>
+
+      <!-- KALKULASI KEBUTUHAN -->
+      <div style="background:rgba(20,184,166,.07);border:1px solid rgba(20,184,166,.2);border-radius:8px;padding:10px;margin-bottom:8px">
+        <div style="font-size:9px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">🧮 Kalkulasi Kebutuhan — ${rec.area} m²</div>
+        <div style="font-size:10px;color:var(--t1);line-height:1.9">
+          Total lumen (lm/m²): <strong style="color:var(--t0)">${rec.lmpm2_ideal} × ${rec.area} = ${rec.reqLmLumenMethod.toLocaleString('id-ID')} lm</strong><br>
+          Total lumen (SNI): <strong style="color:var(--t0)">${rec.reqLmSNI.toLocaleString('id-ID')} lm</strong><br>
+          Digunakan (maks): <strong style="color:var(--teal)">${rec.reqLm.toLocaleString('id-ID')} lm</strong>
+        </div>
+        <div style="margin-top:7px">
+          <div style="display:flex;justify-content:space-between;font-size:9px;color:var(--t2);margin-bottom:2px">
+            <span>Kecukupan lm/m²: ${rec.lumenPerM2} lm/m²</span>
+            <span style="color:${lmBarColor}">${lmStatus} (${lmPct}%)</span>
+          </div>
+          <div style="background:rgba(255,255,255,.07);border-radius:3px;height:5px;overflow:hidden">
+            <div style="height:100%;width:${lmPct}%;background:${lmBarColor};border-radius:3px;transition:width .5s"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LAYOUT -->
+      <div style="background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.2);border-radius:8px;padding:10px;margin-bottom:8px">
+        <div style="font-size:9px;font-weight:700;color:var(--amb);text-transform:uppercase;letter-spacing:.06em;margin-bottom:7px">📐 Tata Letak Optimal</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:7px">
+          <div style="background:rgba(0,0,0,.25);border-radius:5px;padding:6px;text-align:center">
+            <div style="font-size:18px;font-weight:700;color:var(--amb)">${rec.nLamps}</div>
+            <div style="font-size:9px;color:var(--t2)">Jml Lampu</div>
+          </div>
+          <div style="background:rgba(0,0,0,.25);border-radius:5px;padding:6px;text-align:center">
+            <div style="font-size:14px;font-weight:700;color:var(--t0)">${rec.gridNx}×${rec.gridNy}</div>
+            <div style="font-size:9px;color:var(--t2)">Grid</div>
+          </div>
+          <div style="background:rgba(0,0,0,.25);border-radius:5px;padding:6px;text-align:center">
+            <div style="font-size:13px;font-weight:700;color:var(--t0)">${rec.spacingX}×${rec.spacingY}m</div>
+            <div style="font-size:9px;color:var(--t2)">Jarak</div>
+          </div>
+        </div>
+        <div style="font-size:10px;color:var(--t1);line-height:1.85">
+          Per lampu: <strong style="color:var(--t0)">${rec.lumenPerLampRaw.toLocaleString('id-ID')} lm</strong> · <strong>${rec.wattPerLamp}W</strong><br>
+          Total: <strong style="color:var(--t0)">${(rec.lumenPerLamp*rec.nLamps).toLocaleString('id-ID')} lm</strong> · <strong>${totalW}W</strong> · ${(totalW/area).toFixed(1)} W/m²
+        </div>
+      </div>
+
+      <!-- PRODUK REKOMENDASI -->
+      <div style="font-size:9px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">⭐ Produk Rekomendasi</div>
+      <div style="background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.2);border-radius:8px;padding:10px;margin-bottom:6px">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:5px">
+          <span style="background:${typeColor}22;color:${typeColor};border:1px solid ${typeColor}44;border-radius:4px;padding:2px 7px;font-size:9px;font-weight:700">${rec.chosenType}</span>
+          <span style="font-size:11px;font-weight:700;color:var(--t0)">${rec.chosenProd}</span>
+        </div>
+        <div style="font-size:10px;color:var(--t2);margin-bottom:6px">🏷 ${rec.chosenBrand}</div>
+        <div style="display:flex;flex-wrap:wrap;gap:4px">
+          <span style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);border-radius:3px;padding:2px 6px;font-size:10px;color:var(--grn)">🔆 ${rec.lumenPerLamp.toLocaleString('id-ID')} lm</span>
+          <span style="background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.25);border-radius:3px;padding:2px 6px;font-size:10px;color:var(--grn)">⚡ ${rec.wattPerLamp}W</span>
+          <span class="srec-tag">🌡 ${rec.chosenCCT}</span>
+          <span class="srec-tag">📐 ${rec.chosenBeam}°</span>
+          <span class="srec-tag">${rec.chosenPrice}/buah</span>
+          <span class="srec-tag" style="color:var(--grn)">~Rp ${estPriceNum.toLocaleString('id-ID')} total</span>
+        </div>
+      </div>
+
+      <div style="font-size:9px;font-weight:700;color:var(--t2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">🔄 Alternatif Produk</div>
+      ${rec.alts.length ? rec.alts.map(a=>`
+        <div style="background:var(--bg0);border:1px solid var(--bd);border-radius:6px;padding:7px 9px;margin-bottom:4px">
+          <div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">
+            <span style="background:${typeColor}15;color:${typeColor};border:1px solid ${typeColor}35;border-radius:3px;padding:1px 5px;font-size:8px;font-weight:700">${a.type}</span>
+            <span style="font-size:10px;font-weight:600;color:var(--t1)">${a.brand}</span>
+            <span style="flex:1;font-size:10px;color:var(--t1)">${a.prod}</span>
+            <span style="font-size:10px;color:var(--t2)">${a.price}</span>
+          </div>
+          <div style="display:flex;gap:4px">
+            <span class="srec-tag" style="font-size:9px">${a.lm.toLocaleString('id-ID')} lm</span>
+            <span class="srec-tag" style="font-size:9px">${a.w}W</span>
+            <span class="srec-tag" style="font-size:9px">${a.cct||''}</span>
+          </div>
+        </div>`).join('') : '<p style="font-size:10px;color:var(--t2)">Tidak ada alternatif</p>'}`;
+  }
+
+  // FIX #1: autoLayout also uses _pf correctly (no external calls needed here)
+  function autoLayout(){
+    const r=_cur(); if(!r)return;
+    const rec=IE.recommend(r.dims,r.type);
+    r.lamps=rec.positions.map((pos,i)=>({x:pos.x,y:pos.y,lumen:rec.lumenPerLamp,angle:rec.angle,id:`lp_${++_idc}`}));
+    _rebuild();
+  }
+
+  function addLamp(){
+    const r=_cur(); if(!r)return;
+    // FIX #4: clamp to valid room bounds
+    const x=UI.clamp(_pf('nx',r.dims.L/2),.3,r.dims.L-.3);
+    const y=UI.clamp(_pf('ny',r.dims.W/2),.3,r.dims.W-.3);
+    const lumen=UI.clamp(_pf('nlm',3000),100,50000);
+    const angle=UI.clamp(_pf('nangle',60),20,150);
+    r.lamps.push({x,y,lumen,angle,id:`lp_${++_idc}`});
+    _rebuild();
+  }
+
+  function removeLamp(i){const r=_cur();if(!r)return;r.lamps.splice(i,1);_rebuild();}
+  function clearLamps(){const r=_cur();if(!r)return;r.lamps=[];_rebuild();}
+
+  function updateArray(n){
+    const r=_cur(); if(!r)return;
+    const c=UI.clamp(parseInt(n)||1,1,10);
+    const lm=r.lamps[0]?.lumen||3000, ang=r.lamps[0]?.angle||60;
+    const step=r.dims.L/(c+1);
+    r.lamps=Array.from({length:c},(_,k)=>({x:step*(k+1), y:r.dims.W/2, lumen:lm, angle:ang, id:`lp_${++_idc}`}));
+    _rebuild();
+  }
+
+  function addObject(){
+    const r=_cur(); if(!r)return;
+    const type=document.getElementById('objType').value;
+    const def=OBJ_DB[type]||OBJ_DB.desk;
+    // FIX #4: clamp object position to stay inside room
+    const x=UI.clamp(_pf('ox',r.dims.L/2), def.w/2+.1, r.dims.L-def.w/2-.1);
+    const y=UI.clamp(_pf('oy',r.dims.W/2), def.d/2+.1, r.dims.W-def.d/2-.1);
+    const rot=(_pf('objRot',0)%360)*Math.PI/180;
+    r.objects.push({type,x,y,rot,id:`obj_${++_idc}`});
+    _rebuild();
+  }
+
+  function removeObject(i){const r=_cur();if(!r)return;r.objects.splice(i,1);_rebuild();}
+  function clearObjects(){const r=_cur();if(!r)return;r.objects=[];_rebuild();}
+  function toggleShadows(v){S3D.setShadows(v);}
+  function toggleFloorHeat(v){S3D.setFloorHeatVisible(v);}
+  function toggleWallHeat(v){S3D.setWallHeatVisible(v);}
+  function toggleCones(v){S3D.setConesVisible(v);}
+
+  function _onDragMove(type,idx,nx,ny){
+    const r=_cur(); if(!r)return;
+    if(type==='lamp'&&r.lamps[idx]){
+      r.lamps[idx].x=nx; r.lamps[idx].y=ny;
+      S3D.updateLampPos(r.lamps,r.dims); _renderLampList();
+    } else if(type==='obj'&&r.objects[idx]){
+      const def=OBJ_DB[r.objects[idx].type]||OBJ_DB.desk;
+      // FIX #4: keep object within room during drag
+      r.objects[idx].x=UI.clamp(nx,def.w/2+.1,r.dims.L-def.w/2-.1);
+      r.objects[idx].y=UI.clamp(ny,def.d/2+.1,r.dims.W-def.d/2-.1);
+      S3D.updateObjPos(r.objects,r.dims); _renderObjList();
+    }
+  }
+  function _onDragEnd(){calculate();}
+
+  // FIX #10: async calculate with loading indicator using setTimeout to allow UI repaint
+  function calculate(){
+    const r=_cur(); if(!r)return;
+    if(!r.lamps.length){_renderResults(null,r);return;}
+
+    UI.showLoading('Menghitung integral ' + GN + '×' + GM + ' titik…');
+
+    // Defer heavy computation so browser can paint the loading overlay first
+    setTimeout(()=>{
+      try {
+        const objs=r.objects.map(obj=>{
+          const def=OBJ_DB[obj.type]||OBJ_DB.desk;
+          // FIX #2: correct AABB data — cy is half-height from floor, not center
+          return {cx:obj.x, cy:def.h/2, cz:obj.y, hw:def.w/2, hh:def.h/2, hd:def.d/2, rot:obj.rot};
+        });
+
+        // FIX #9: check result.ok
+        const result=IE.doubleIntegral(r.lamps,r.dims,r.wh,objs);
+        if(!result||!result.ok){
+          console.warn('Integral calculation failed:', result?.error);
+          _renderResults(null,r);
+          UI.hideLoading();
+          return;
+        }
+
+        // maxLux: use actual max from integral result for accurate color mapping
+        // Clamp minimum to SNI target so "just-enough" rooms show warm colors,
+        // and ensure we never divide by zero.
+        const sniTarget = (SNI_DB[r.type]||SNI_DB.office).min;
+        const rawMax = result.maxLux || 1;
+        // Scale reference: peak lux OR SNI target, whichever is larger
+        // This way: over-lit rooms show red hotspots, under-lit show mostly blue
+        const maxLux = Math.max(rawMax, sniTarget * 0.5, 1);
+        S3D.buildFloorHeatmap(result, r.dims, maxLux);
+        S3D.buildWallHeatmaps(r.lamps, r.dims, objs, maxLux);
+        _renderResults(result,r);
+        _renderAutoRec(); // refresh smart rec after calc
+      } catch(e){
+        console.error('Calculate error:', e);
+      } finally {
+        UI.hideLoading();
+      }
+    }, 30); // 30ms delay for UI repaint
+  }
+
+  function _renderBrandRec(r){
+    const totalLumen=r.lamps.reduce((s,l)=>s+l.lumen,0);
+    const brands=IE.recommendBrands(totalLumen,r.lamps.length);
+    if(!brands.length){document.getElementById('brandRec').innerHTML='<p style="font-size:10px;color:var(--t2)">Tidak ada rekomendasi sesuai</p>';return;}
+    document.getElementById('brandRec').innerHTML=brands.map((b,i)=>`
+      <div class="brand-card">
+        <div class="brand-name">${i===0?'⭐ ':''}${b.brand} — ${b.type}</div>
+        <div class="brand-type">${b.color}</div>
+        <div class="brand-specs">
+          <span class="bspec${i===0?' best':''}">🔆 ${b.lumen} lm</span>
+          <span class="bspec">⚡ ${b.watt}W</span>
+          <span class="bspec">🏠 ${b.totalWatt}W total</span>
+          <span class="bspec">${b.price}</span>
+          <span class="bspec${i===0?' best':''}">${Math.round(b.score)}% cocok</span>
+        </div>
+      </div>`).join('');
+  }
+
+  function _renderResults(result,r){
+    // FIX #9: fully defensive rendering
+    const sni=SNI_DB[r?.type]||SNI_DB.office;
+    const totalLumen=(r?.lamps||[]).reduce((s,l)=>s+l.lumen,0);
+    const totalWatt=Math.round(totalLumen/sni.eff);
+
+    if(!result||!r||!r.lamps.length){
+      ['mLux','mLumen','mWatt','mU','mMin','mMax'].forEach(id=>{const el=document.getElementById(id);if(el){el.textContent='—';el.className='mv';}});
+      const rec=document.getElementById('recommendation');if(rec)rec.innerHTML='<p class="rh">Tambah lampu lalu tekan Hitung</p>';
+      const sniEl=document.getElementById('sniStatus');if(sniEl)sniEl.innerHTML='';
+      return;
+    }
+
+    const {avgLux,minLux,maxLux,uniformity,stdDev}=result;
+    const status=avgLux>=sni.min*.9?'ok':avgLux>=sni.min*.6?'wn':'bad';
+
+    const set=(id,txt,cls)=>{const el=document.getElementById(id);if(el){el.textContent=txt;if(cls)el.className=cls;}};
+    set('mLux',   Math.round(avgLux).toLocaleString('id-ID')+' lx','mv '+status);
+    set('mLumen', totalLumen.toLocaleString('id-ID'),'mv');
+    set('mWatt',  totalWatt.toLocaleString('id-ID')+' W','mv');
+    set('mU',     (uniformity*100).toFixed(0)+'%','mv');
+    set('mMin',   Math.round(minLux).toLocaleString('id-ID')+' lx','mv');
+    set('mMax',   Math.round(maxLux).toLocaleString('id-ID')+' lx','mv');
+
+    const rec=IE.recommend(r.dims,r.type);
+    const recEl=document.getElementById('recommendation');
+    const uniformPct = (uniformity*100).toFixed(0);
+    const uniformStatus = uniformity >= 0.7 ? '✓ Baik' : uniformity >= 0.5 ? '⚠ Cukup' : '✗ Tidak Merata';
+    if(recEl) recEl.innerHTML=`
+      <div class="rt2">◆ Analisis Hasil Integral</div>
+      <div class="rb2">
+        Konfigurasi aktif: <strong>${r.lamps.length} lampu = ${totalLumen.toLocaleString('id-ID')} lm</strong><br>
+        Keseragaman: <strong>${uniformPct}%</strong> (Emin/Eavg) — ${uniformStatus}<br>
+        Std Deviasi: <strong>${Math.round(stdDev||0)} lx</strong> · Area: <strong>${(r.dims.L*r.dims.W).toFixed(1)} m²</strong>
+      </div>`;
+
+    const sLabel={ok:'✓ Memenuhi SNI',wn:'⚠ Mendekati Batas',bad:'✗ Di Bawah SNI'}[status];
+    const sniEl=document.getElementById('sniStatus');
+    if(sniEl) sniEl.innerHTML=`<span class="sb ${status}">${sLabel} — ${sni.name} min ${sni.min} lx</span>`;
+  }
+
+  function _renderLampList(){
+    const r=_cur(); if(!r)return;
+    const cntEl=document.getElementById('lampCount');if(cntEl)cntEl.textContent=r.lamps.length;
+    const listEl=document.getElementById('lampList');if(!listEl)return;
+    listEl.innerHTML=r.lamps.length?r.lamps.map((l,i)=>`
+      <div class="li">
+        <div class="ld"></div>
+        <div class="lf">L${i+1}: (${l.x.toFixed(1)}, ${l.y.toFixed(1)}) — <strong>${l.lumen.toLocaleString('id-ID')} lm</strong>
+          <div class="ls">${l.angle}° beam · ${Math.round(l.lumen/100)} W</div>
+        </div>
+        <button class="lx" onclick="App.removeLamp(${i})" title="Hapus">×</button>
+      </div>`).join(''):'<p style="font-size:10px;color:var(--t2)">Belum ada lampu</p>';
+  }
+
+  function _renderObjList(){
+    const r=_cur(); if(!r)return;
+    const cntEl=document.getElementById('objCount');if(cntEl)cntEl.textContent=r.objects.length;
+    const listEl=document.getElementById('objList');if(!listEl)return;
+    listEl.innerHTML=r.objects.length?r.objects.map((obj,i)=>{
+      const def=OBJ_DB[obj.type]||OBJ_DB.desk;
+      return`<div class="li">
+        <span style="font-size:13px">${def.icon}</span>
+        <div class="lf">${def.label} (${obj.x.toFixed(1)},${obj.y.toFixed(1)})
+          <div class="ls">${def.w}×${def.d}×${def.h}m · ${Math.round(obj.rot*180/Math.PI)}°</div>
+        </div>
+        <button class="lx" onclick="App.removeObject(${i})" title="Hapus">×</button>
+      </div>`;
+    }).join(''):'<p style="font-size:10px;color:var(--t2)">Belum ada objek</p>';
+  }
+
+  function _rebuild(){
+    const r=_cur(); if(!r)return;
+    S3D.setRoom(r.dims);
+    S3D.buildRoom(r.dims);
+    S3D.buildLamps(r.lamps,r.dims);
+    S3D.buildObjects(r.objects,r.dims);
+    S3D.setOrbitR(Math.max(r.dims.L,r.dims.W,r.dims.H)*2.1);
+    _renderLampList();
+    _renderObjList();
+    _renderAutoRec();
+    calculate();
+  }
+
+  return {init,addRoom,deleteRoom,switchRoom,rebuildRoom,onRoomTypeChange,applyPreset,autoLayout,addLamp,removeLamp,clearLamps,updateArray,addObject,removeObject,clearObjects,toggleShadows,toggleFloorHeat,toggleWallHeat,toggleCones,calculate};
+})();
+
+// Global aliases for inline HTML handlers
+function applyPreset(v){ App.applyPreset(v); }
+
+// Bootstrap
+setTimeout(App.init, 80);
+</script>
+</body>
+</html>
